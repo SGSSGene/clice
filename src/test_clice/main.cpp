@@ -630,3 +630,115 @@ TEST_CASE("check clice::Argument", "argument") {
     }
 
 }
+
+TEST_CASE("check clice regressions", "regression") {
+    SECTION("lazy value (.value is a callable) given on the command line") {
+        auto cliAuto = clice::Argument{ .args  = "--auto",
+                                        .value = []() { return int{1}; },
+        };
+        auto cliFlag = clice::Argument{ .args = "--flag" };
+
+        SECTION("not given, falls back to callable") {
+            auto args = std::vector<std::string_view>{"app"};
+            clice::parse(args);
+            CHECK(!cliAuto);
+            CHECK(*cliAuto == 1);
+        }
+        SECTION("given with value") {
+            auto args = std::vector<std::string_view>{"app", "--auto", "5"};
+            clice::parse(args);
+            CHECK(cliAuto);
+            CHECK(*cliAuto == 5);
+        }
+        SECTION("given with value, followed by another option") {
+            auto args = std::vector<std::string_view>{"app", "--auto", "5", "--flag"};
+            clice::parse(args);
+            CHECK(*cliAuto == 5);
+            CHECK(cliFlag);
+        }
+        SECTION("given without value") {
+            auto args = std::vector<std::string_view>{"app", "--auto"};
+            CHECK_THROWS_WITH(clice::parse(args), Catch::Matchers::ContainsSubstring("is missing a value"));
+        }
+    }
+
+    SECTION("child environment variable is ignored if parent is not given") {
+        auto cbRan     = false;
+        auto cliParent = clice::Argument{ .args = "cmd" };
+        auto cliChild  = clice::Argument{ .parent = &cliParent,
+                                          .args   = "--n",
+                                          .env    = {"CLICE_TEST_N"},
+                                          .value  = int{1},
+                                          .cb     = [&](int) { cbRan = true; },
+        };
+        auto env = ScopedEnv{"CLICE_TEST_N", "5"};
+
+        SECTION("parent not given") {
+            auto args = std::vector<std::string_view>{"app"};
+            clice::parse(args);
+            CHECK(!cliParent);
+            CHECK(!cliChild);
+            CHECK(*cliChild == 1);
+            CHECK(!cbRan);
+        }
+        SECTION("parent given") {
+            auto args = std::vector<std::string_view>{"app", "cmd"};
+            clice::parse(args);
+            CHECK(cliParent);
+            CHECK(cliChild);
+            CHECK(*cliChild == 5);
+            CHECK(cbRan);
+        }
+        SECTION("parent and child given, command line wins") {
+            auto args = std::vector<std::string_view>{"app", "cmd", "--n", "7"};
+            clice::parse(args);
+            CHECK(*cliChild == 7);
+        }
+    }
+
+    SECTION("command line overwrites environment variable for list values") {
+        auto cliList = clice::Argument{ .args  = "--xs",
+                                        .env   = {"CLICE_TEST_XS"},
+                                        .value = std::vector<int>{},
+        };
+        auto env = ScopedEnv{"CLICE_TEST_XS", "1"};
+
+        SECTION("only env") {
+            auto args = std::vector<std::string_view>{"app"};
+            clice::parse(args);
+            CHECK(*cliList == std::vector<int>{1});
+        }
+        SECTION("env and command line") {
+            auto args = std::vector<std::string_view>{"app", "--xs", "2", "3"};
+            clice::parse(args);
+            CHECK(*cliList == std::vector<int>{2, 3});
+        }
+    }
+
+    SECTION("help page lists environment variables of children") {
+        auto cliParent = clice::Argument{ .args = "cmd" };
+        auto cliChild  = clice::Argument{ .parent = &cliParent,
+                                          .args   = "--child",
+                                          .env    = {"CLICE_TEST_CHILD_ENV"},
+                                          .value  = int{1},
+        };
+        auto cliGrandChild = clice::Argument{ .parent = &cliChild,
+                                              .args   = "--grandchild",
+                                              .env    = {"CLICE_TEST_GRANDCHILD_ENV"},
+                                              .value  = int{1},
+        };
+        auto help = clice::generateHelp();
+        auto envSection = help.substr(help.find("Environment Variables:"));
+        CHECK_THAT(envSection, Catch::Matchers::ContainsSubstring("CLICE_TEST_CHILD_ENV"));
+        CHECK_THAT(envSection, Catch::Matchers::ContainsSubstring("CLICE_TEST_GRANDCHILD_ENV"));
+    }
+
+    SECTION("help page shows char default as character") {
+        auto cliSep = clice::Argument{ .args  = "--sep",
+                                       .value = 'a',
+        };
+        auto help = clice::generateHelp();
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("(default: a)"));
+        CHECK_THAT(help, !Catch::Matchers::ContainsSubstring("(default: 97)"));
+    }
+}
