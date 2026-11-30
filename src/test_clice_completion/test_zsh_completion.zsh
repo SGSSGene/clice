@@ -18,7 +18,10 @@ cd "${WORKDIR}" || exit 1
 ln -s "${TOOL}" tool
 
 typeset -a OFFERED
-compdef() { }
+typeset -g COMPDEF_PATTERN=""
+compdef() {
+    [[ "$1" == clice_GetOpts && "$2" == -P ]] && COMPDEF_PATTERN="$3"
+}
 compadd() {
     [[ "$1" == "--" ]] && shift
     OFFERED+=("$@")
@@ -32,6 +35,23 @@ typeset -A _comps
 eval "$(CLICE_GENERATE_COMPLETION=$$ ./tool)"
 
 FAILED=0
+
+# the command can be typed as "tool", "./tool" or with a path, all of them must
+# be matched by the pattern the completion is registered for
+for CMD in tool ./tool "${WORKDIR}/tool" /usr/bin/tool; do
+    if [[ "${CMD}" == ${~COMPDEF_PATTERN} ]]; then
+        echo "passed: completion is registered for '${CMD}'"
+    else
+        echo "FAILED: completion is not registered for '${CMD}' (pattern '${COMPDEF_PATTERN}')"
+        FAILED=1
+    fi
+done
+if [[ "other-tool" == ${~COMPDEF_PATTERN} ]]; then
+    echo "FAILED: completion is registered for unrelated command 'other-tool'"
+    FAILED=1
+else
+    echo "passed: completion is not registered for 'other-tool'"
+fi
 
 # complete_words <words...>
 # Simulates pressing TAB with the cursor at the end of the last word
