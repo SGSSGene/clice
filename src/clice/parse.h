@@ -19,7 +19,6 @@
 
 namespace clice {
 
-namespace {
 inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBases, std::string_view arg) {
     // single completion
     if (activeBases.size() and activeBases.back()->fromString and activeBases.back()->completion and (arg.empty() || arg[0] != '-')) {
@@ -57,9 +56,8 @@ inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBas
         fmt::print("{}\n", arg);
     }
 }
-}
 
-void parse(int argc, char const* const* argv, bool allowDashCombi = false, std::vector<std::string_view>* unprocessedParameters = nullptr);;
+void parse(int argc, char const* const* argv, bool allowDashCombi = false, std::vector<std::string_view>* unprocessedParameters = nullptr);
 void parse(std::span<std::string_view> args, bool allowDashCombi = false, std::vector<std::string_view>* unprocessedParameters = nullptr);
 
 // A fixed/static list of all -a...-z -A....-Z and all other variants -\0 -\n -@ etc.
@@ -169,7 +167,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
     }
     assert(args.size() > 0);
 
-    clice::argv0 = args[0];;
+    clice::argv0 = args[0];
 
     // check for symlink (only root arguments are considered), the first match wins
     auto symlinkArg = static_cast<ArgumentBase const*>(nullptr);
