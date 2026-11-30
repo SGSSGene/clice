@@ -61,6 +61,14 @@
         "clice::clice",
         "Catch2::Catch2WithMain"
       ]
+    },
+    {
+      "if": "CLICE_BUILD_TEST",
+      "name": "test_clice_completion",
+      "type": "executable",
+      "dependencies": [
+        "clice::clice"
+      ]
     }
   ],
   "packages": [

@@ -1,0 +1,32 @@
+// SPDX-FileCopyrightText: 2026 Simon Gene Gottlieb
+// SPDX-License-Identifier: CC0-1.0
+
+// Small tool used by test_bash_completion.sh to test the generated bash completion script
+#include <clice/clice.h>
+
+namespace {
+auto cliAdd = clice::Argument {
+    .args = "add",
+    .desc = "adds something",
+};
+auto cliStrict = clice::Argument {
+    .parent = &cliAdd,
+    .args   = "--strict",
+    .desc   = "strictly adding",
+};
+auto cliMode = clice::Argument {
+    .args    = "--mode",
+    .desc    = "mode of operation",
+    .value   = int{0},
+    .mapping = {{{"fast", 0}, {"slow", 1}}},
+};
+}
+
+int main(int argc, char** argv) {
+    clice::parse({
+        .args            = {argc, argv},
+        .desc            = "tool to test the bash completion script",
+        .catchExceptions = true,
+    });
+    return 0;
+}

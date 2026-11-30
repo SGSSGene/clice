@@ -17,16 +17,91 @@ inline void printCompletion(std::string gen) {
     gen = path.filename().string();
     if (gen == std::string{"bash"}) {
         fmt::print("{}\ncomplete -F clice_GetOpts {}",
-R"(function clice_GetOpts ()
+R"bash(function _clice_dequote ()
+{
+    # Removes shell quoting ('...', "...", \x and a leading ~) from word $1 and
+    # stores the result in the variable named $2. The word is never evaluated,
+    # so nothing typed on the command line gets executed.
+    local IN="$1" OUT="" STATE="" C I
+    for (( I=0; I < ${#IN}; ++I )); do
+        C="${IN:I:1}"
+        if [ "${STATE}" = "'" ]; then
+            if [ "${C}" = "'" ]; then
+                STATE=""
+            else
+                OUT+="${C}"
+            fi
+        elif [ "${STATE}" = '"' ]; then
+            if [ "${C}" = '"' ]; then
+                STATE=""
+            elif [ "${C}" = '\' ]; then
+                case "${IN:I+1:1}" in
+                    '"'|'\'|'$'|'`') (( ++I )); OUT+="${IN:I:1}" ;;
+                    *) OUT+="${C}" ;;
+                esac
+            else
+                OUT+="${C}"
+            fi
+        elif [ "${C}" = "'" ] || [ "${C}" = '"' ]; then
+            STATE="${C}"
+        elif [ "${C}" = '\' ]; then
+            (( ++I ))
+            OUT+="${IN:I:1}"
+        else
+            OUT+="${C}"
+        fi
+    done
+    if [ "${IN:0:1}" = "~" ] && { [ "${OUT}" = "~" ] || [ "${OUT:0:2}" = "~/" ]; }; then
+        OUT="${HOME}${OUT:1}"
+    fi
+    printf -v "$2" '%s' "${OUT}"
+}
+
+function clice_GetOpts ()
 {
     WORD_TO_COMPLETE=${COMP_WORDS[COMP_CWORD]}
-    LINE="${COMP_LINE[@]:0:COMP_POINT}"
-    if [ "${COMP_LINE[@]:COMP_POINT-1:1}" = ' ' ]; then
-        LINE="${LINE} ''"
+    if [ "${COMP_LINE:COMP_POINT-1:1}" = ' ' ]; then
         WORD_TO_COMPLETE=""
     fi
 
-    readarray -t HINTS <<< $(CLICE_COMPLETION= eval ${LINE})
+    # Collect the words up to the cursor. Words that readline split at
+    # COMP_WORDBREAKS (e.g. at "=" or ":") without whitespace in between are
+    # glued back together.
+    local LINE="${COMP_LINE:0:COMP_POINT}"
+    local -a WORDS=() ENVS=() ARGS=()
+    local POS=0 I W GAP VALUE
+    for (( I=0; I <= COMP_CWORD; ++I )); do
+        GAP=0
+        while [[ "${LINE:POS:1}" == [[:space:]] ]]; do
+            (( ++POS ))
+            GAP=1
+        done
+        W="${LINE:POS:${#COMP_WORDS[I]}}"
+        (( POS += ${#W} ))
+        if (( I > 0 && GAP == 0 )); then
+            WORDS[-1]+="${W}"
+        else
+            WORDS+=("${W}")
+        fi
+    done
+
+    # Dequote the words, leading variable assignments (FOO=1 tool ...) are
+    # passed as environment variables
+    for W in "${WORDS[@]}"; do
+        _clice_dequote "${W}" VALUE
+        if [ ${#ARGS[@]} -eq 0 ] && [[ "${W}" =~ ^[A-Za-z_][A-Za-z0-9_]*= ]]; then
+            ENVS+=("${VALUE}")
+        else
+            ARGS+=("${VALUE}")
+        fi
+    done
+
+    readarray -t HINTS <<< "$(
+        for W in "${ENVS[@]}"; do
+            export "${W}"
+        done
+        CLICE_COMPLETION= "${ARGS[@]}"
+    )"
 
     if [ "${HINTS[0]}" == " -d " ]; then
         compopt -o filenames
@@ -60,7 +135,7 @@ R"(function clice_GetOpts ()
         local IFS=":"
         mapfile -t COMPREPLY <<< $(compgen -W '${HINTS[@]}' -- "${WORD_TO_COMPLETE}")
     fi
-})", argv0);
+})bash", argv0);
     } else if (gen == std::string{"zsh"}) {
         fmt::print("{}\ncompdef clice_GetOpts -P $(basename {}) -N\nunset \"_comps[$(basename {})]\"\n",
 R"abc(clice_GetOpts () {
