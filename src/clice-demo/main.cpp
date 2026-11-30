@@ -13,6 +13,7 @@ auto cliHelp = clice::Argument {
 };
 
 
+#ifdef CLICE_USE_TDL
 void generateCWL(std::vector<std::string> const& commands) {
     auto toolInfo = clice::generateCWL(commands);
     toolInfo.metaInfo = {
@@ -35,6 +36,7 @@ auto cliCWL = clice::Argument {
     .cb     = generateCWL,
     .tags   = {"ignore-required"},
 };
+#endif
 
 auto cliAdd = clice::Argument {
     .args    = "add",
