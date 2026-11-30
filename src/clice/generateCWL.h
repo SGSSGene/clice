@@ -142,7 +142,7 @@ inline auto generateCWL(std::vector<std::string> subtool) -> tdl::ToolInfo {
                 node.value = tdl::StringValueList{};
 
             } else {
-                std::cerr << "unknown on how to convert " + arg->id + " from clice to tdl\n";
+                std::cerr << "don't know how to convert " + arg->id + " from clice to CWL\n";
                 continue;
             }
 

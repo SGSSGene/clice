@@ -96,11 +96,11 @@ inline auto generatePartialSynopsis(ArgumentBase const& arg) -> std::string {
         ret += " " + arg.id;
     }
 
-    // remove spaaces at the beginning
+    // remove spaces at the beginning
     while (!ret.empty() && ret.front() == ' ') {
         ret.erase(ret.begin());
     }
-    // suround parameter with [...] if it is an optional type
+    // surround parameter with [...] if it is an optional type
     if (!arg.tags.contains("required")) {
         ret = "[" + ret + "]";
     }

@@ -207,7 +207,7 @@ TEST_CASE("check clice::Argument", "argument") {
         static_assert(dereferencable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
     }
 
-    SECTION("test position argument - but it takes also an environment variable") {
+    SECTION("test position argument - but it also takes an environment variable") {
         auto cliOpt1 = clice::Argument{ .env   = {"MY_ENV"},
                                         .value = int{7},
         };
@@ -436,7 +436,7 @@ TEST_CASE("check clice::Argument", "argument") {
         }
     }
 
-    SECTION("arguments with magnitude suffix - floats") {
+    SECTION("arguments with magnitude suffix - floats with unit suffix") {
         auto cliOpt1 = clice::Argument{ .args   = "--time",
                                         .value  = std::vector<double>{},
                                         .suffix = "s"

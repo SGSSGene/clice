@@ -72,7 +72,7 @@ inline ArgumentBase::ArgumentBase(ArgumentBase* parent, std::type_index idx)
     if (parent) {
         parent->children.push_back(this);
     } else {
-        // check this child does not exists yet
+        // check this child does not exist yet
         Register::getInstance().arguments.push_back(this);
     }
 }

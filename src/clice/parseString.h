@@ -181,7 +181,7 @@ auto parseFromString(std::string_view _str) -> T {
 
     } else if constexpr (std::is_enum_v<T>) {
         using UT = std::underlying_type_t<T>;
-        // For char as underlying type must fallback to int8_t and uint8_t to
+        // For char as the underlying type, we must fall back to int8_t and uint8_t to
         // avoid parsing characters
         using IntT = std::conditional_t<!std::is_same_v<UT, char>, UT,
                      std::conditional_t<std::is_signed_v<char>, int8_t, uint8_t>>;
@@ -227,7 +227,7 @@ auto parseFromString(std::string_view _str) -> T {
         if (not (ss >> ret)) {
             throw std::runtime_error{std::string{"not a valid floating-point number \""} + str + "\""};
         }
-        // parse floats/doubles and convert if they are angles or have other suffices
+        // parse floats/doubles and convert if they are angles or have other suffixes
         if (numberEnd < str.size()) {
             auto ending = str.substr(numberEnd);
             if (ending.ends_with("rad")) {

@@ -62,7 +62,7 @@ inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBas
 void parse(int argc, char const* const* argv, bool allowDashCombi = false, std::vector<std::string_view>* unprocessedParameters = nullptr);;
 void parse(std::span<std::string_view> args, bool allowDashCombi = false, std::vector<std::string_view>* unprocessedParameters = nullptr);
 
-// A fixed/static list of all -a...-z -A....-Z and all other variant -\0 -\n -@ etc.
+// A fixed/static list of all -a...-z -A....-Z and all other variants -\0 -\n -@ etc.
 // This can be used to return a single dash variable;
 // Returns a view onto a static "-c" string. The view stays valid for the
 // lifetime of the program, so it can safely end up in unprocessedParameters.
@@ -92,7 +92,7 @@ inline void parseSingleDash(std::span<std::string_view> _args, std::vector<std::
                 allTrailing = true;
             }
         } else {
-            // check if the split arguments would exists before splitting:
+            // check if the split arguments would exist before splitting:
             auto splitArgs = std::set<std::string>{};
             for (size_t j{1}; j < view.size(); ++j) {
                 splitArgs.insert(std::string{"-"} + view[j]);
@@ -159,7 +159,7 @@ inline auto createParameterStrList(std::vector<std::string> const& args) -> std:
 
 
 /**
- * allowDashCombi: allows flags like "-a -b" be combined to "-ab"
+ * allowDashCombi: allows flags like "-a -b" to be combined to "-ab"
  */
 
 inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::vector<std::string_view>* unprocessedParameters) {
@@ -234,7 +234,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
 
 
     // parse args (argc/argv)
-    auto activeBases = std::vector<ArgumentBase*>{}; // current commands whos sub arguments are of interest;
+    auto activeBases = std::vector<ArgumentBase*>{}; // current commands whose sub arguments are of interest;
 
     auto completion = std::getenv("CLICE_COMPLETION") != nullptr;
 
@@ -300,7 +300,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
                 activeBases.push_back(arg);
                 return;
             }
-            // check if an cli option without arguments exists
+            // check if a CLI option without arguments exists
             // first walk up active arguments
             for (size_t j{0}; j < activeBases.size(); ++j) {
                 auto const& base = activeBases[activeBases.size()-j-1];
@@ -367,13 +367,13 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
     };
     f(clice::Register::getInstance().arguments);
 
-    // trigger all calls that have a "ignore-required" tag
+    // trigger all calls that have an "ignore-required" tag
     {
         bool only_ignore = true;
         for (auto const& [level, cbs] : triggers) {
             for (auto const& [arg, cb] : cbs) {
                 if (!only_ignore && arg->tags.contains("ignore-required")) {
-                    throw std::runtime_error{"option " + arg->id + " could not run, since a higher priority option is missing a \"ignore-required\" tag"};
+                    throw std::runtime_error{"option " + arg->id + " could not run, since a higher priority option is missing an \"ignore-required\" tag"};
                 }
                 if (!arg->tags.contains("ignore-required")) {
                     // do not execute any further callback
@@ -404,7 +404,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
                 if (!isGiven(child)) {
                     auto option = createParameterStrList(base->args);
                     auto suboption = createParameterStrList(child->args);
-                    throw std::runtime_error{"option " + child->id + "\"" + suboption + "\" is required (enforced by \"" + option + "\")"};
+                    throw std::runtime_error{"option " + child->id + " \"" + suboption + "\" is required (enforced by \"" + option + "\")"};
                 }
             }
         }
@@ -436,7 +436,7 @@ struct Parse {
     std::string desc;            // description of the tool
     bool allowDashCombi{false};  // allows to combine "-a -b" into "-ab"
     bool helpOpt{false};         // automatically registers --help option
-    bool catchExceptions{false}; // catches exception and prints them
+    bool catchExceptions{false}; // catches exceptions and prints them
     std::function<void()> run{}; // function to run
     std::vector<std::string_view>* unprocessedParameters{};
 };
