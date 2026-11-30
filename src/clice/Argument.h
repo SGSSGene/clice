@@ -328,6 +328,7 @@ struct Argument {
                     arg.fromString = [&](std::string_view s) {
                         using RT = std::invoke_result_t<T>;
                         desc.anyType = parseFromString<RT>(s);
+                        arg.fromString = nullptr;
                     };
                 } else {
                     []<bool type_available = false> {
@@ -348,6 +349,9 @@ struct Argument {
                 } else if constexpr (std::same_as<bool, T>) {
                     if (desc.mapping) return reverseMapping(desc.value);
                     return desc.value?"true":"false";
+                } else if constexpr (std::same_as<char, T>) {
+                    if (desc.mapping) return reverseMapping(desc.value);
+                    return std::string(1, desc.value);
                 } else if constexpr (std::is_arithmetic_v<T>) {
                     if (desc.mapping) return reverseMapping(desc.value);
                     return std::to_string(desc.value);
