@@ -131,9 +131,13 @@ function clice_GetOpts ()
     elif [ ${#HINTS} -eq 0 ]; then
         COMPREPLY=()
     else
-        HINTS=$(printf "%q:" "${HINTS[@]}")
-        local IFS=":"
-        mapfile -t COMPREPLY <<< $(compgen -W '${HINTS[@]}' -- "${WORD_TO_COMPLETE}")
+        # keep the hints array intact and filter it by the prefix typed so far
+        COMPREPLY=()
+        for HINT in "${HINTS[@]}"; do
+            if [[ -n "${HINT}" && "${HINT}" == "${WORD_TO_COMPLETE}"* ]]; then
+                COMPREPLY+=("${HINT}")
+            fi
+        done
     fi
 })bash", argv0);
     } else if (gen == std::string{"zsh"}) {

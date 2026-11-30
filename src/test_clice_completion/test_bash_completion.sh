@@ -30,13 +30,13 @@ complete_line() {
 }
 
 # expect_reply <description> <expected words, sorted...>
-# COMPREPLY is compared sorted, without duplicates and without empty entries
+# COMPREPLY is compared sorted; duplicates and empty entries make the test fail
 expect_reply() {
     local DESC="$1"
     shift
     local EXPECTED="$*"
     local ACTUAL
-    ACTUAL="$(printf '%s\n' "${COMPREPLY[@]}" | grep -v '^$' | LC_ALL=C sort -u | paste -sd ' ')"
+    ACTUAL="$(printf '%s\n' "${COMPREPLY[@]}" | LC_ALL=C sort | paste -sd ' ')"
     if [ "${ACTUAL}" != "${EXPECTED}" ]; then
         echo "FAILED: ${DESC}: expected '${EXPECTED}', got '${ACTUAL}'"
         FAILED=1
