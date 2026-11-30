@@ -21,12 +21,18 @@ CPMAddPackage("gh:SGSSGene/cpmpack@1.1.4")
 loadCPMPack("${CMAKE_CURRENT_SOURCE_DIR}/cpmpack.json")
 enable_testing()
 
-# the bash completion script detects the shell via /proc/<pid>/exe, which only exists on linux
+# the bash/zsh completion scripts detect the shell via /proc/<pid>/exe, which only exists on linux
 if (CLICE_BUILD_TEST AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_program(CLICE_BASH_PROGRAM bash)
     if (CLICE_BASH_PROGRAM)
         add_test(NAME test_clice_bash_completion
                  COMMAND ${CLICE_BASH_PROGRAM} ${CMAKE_CURRENT_SOURCE_DIR}/src/test_clice_completion/test_bash_completion.sh
+                         $<TARGET_FILE:test_clice_completion>)
+    endif ()
+    find_program(CLICE_ZSH_PROGRAM zsh)
+    if (CLICE_ZSH_PROGRAM)
+        add_test(NAME test_clice_zsh_completion
+                 COMMAND ${CLICE_ZSH_PROGRAM} -f ${CMAKE_CURRENT_SOURCE_DIR}/src/test_clice_completion/test_zsh_completion.zsh
                          $<TARGET_FILE:test_clice_completion>)
     endif ()
 endif ()

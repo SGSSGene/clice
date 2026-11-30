@@ -139,7 +139,7 @@ function clice_GetOpts ()
     } else if (gen == std::string{"zsh"}) {
         fmt::print("{}\ncompdef clice_GetOpts -P $(basename {}) -N\nunset \"_comps[$(basename {})]\"\n",
 R"abc(clice_GetOpts () {
-    completions=$(CLICE_COMPLETION= ${(@q)words[@]:0:$CURRENT})
+    completions=$(CLICE_COMPLETION= "${(@Q)words[@]:0:$CURRENT}")
     completions=(${(@f)completions})
 
     if [ "${completions}" = " -d " ]; then
