@@ -171,17 +171,25 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
 
     clice::argv0 = args[0];;
 
-    // check for symlink (only root arguments are considered)
-    auto redirectedArguments = std::vector<std::string_view>{};
+    // check for symlink (only root arguments are considered), the first match wins
+    auto symlinkArg = static_cast<ArgumentBase const*>(nullptr);
     for (auto arg : Register::getInstance().arguments) {
-        if (arg->symlink and std::filesystem::path{argv0}.filename().string().ends_with("-" + arg->args[0])) {
-            redirectedArguments.push_back(args[0]);
-            redirectedArguments.push_back(arg->args[0].c_str());
-            for (size_t i{1}; i < args.size(); ++i) {
-                redirectedArguments.push_back(args[i]);
-            }
-            args = redirectedArguments;
+        if (arg->symlink and !arg->args.empty() and std::filesystem::path{argv0}.filename().string().ends_with("-" + arg->args[0])) {
+            symlinkArg = arg;
+            break;
         }
+    }
+    // must outlive the rest of parse(), since args may view it
+    auto redirectedArguments = std::vector<std::string_view>{};
+    if (symlinkArg) {
+        // build the redirected list in its own vector, from the original arguments,
+        // and only then let args view it
+        redirectedArguments.push_back(args[0]);
+        redirectedArguments.push_back(symlinkArg->args[0].c_str());
+        for (size_t i{1}; i < args.size(); ++i) {
+            redirectedArguments.push_back(args[i]);
+        }
+        args = redirectedArguments;
     }
 
     if (auto gen = std::getenv("CLICE_GENERATE_COMPLETION"); gen != nullptr) {
