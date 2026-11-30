@@ -383,6 +383,7 @@ int main(int argc, char** argv) {
 
     } catch (std::exception const& e) {
         std::cerr << "error: " << e.what() << "\n";
+        return 1;
     }
     return 0;
 }
