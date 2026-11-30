@@ -270,9 +270,7 @@ inline auto generateHelp() -> std::string {
                 if (arg->env.size()) {
                     bases.push_back(arg);
                 }
-                for (auto child : arg->children) {
-                    visitAllArguments(child->children);
-                }
+                visitAllArguments(arg->children);
             }
         };
         visitAllArguments(Register::getInstance().arguments);

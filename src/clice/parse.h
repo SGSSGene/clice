@@ -189,50 +189,6 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
         exit(0);
     }
 
-    // arguments that received their value through an environment variable
-    // (they count as given, e.g. when checking "required" arguments)
-    auto setByEnv = std::unordered_set<ArgumentBase const*>{};
-
-    // check environment variables first
-    {
-        using CB = std::function<void(ArgumentBase&, std::string)>;
-        auto visitAllArguments = std::function<void(std::vector<ArgumentBase*> const&, CB const&)>{};
-        visitAllArguments = [&](auto const& args, auto const& cb) {
-            for (auto arg : args) {
-                for (auto const& e : arg->env) {
-                    cb(*arg, e);
-                }
-                visitAllArguments(arg->children, cb);
-            }
-        };
-        visitAllArguments(Register::getInstance().arguments, [&](ArgumentBase& arg, std::string env) {
-            auto ptr = std::getenv(env.c_str());
-            if (!ptr) return;
-            auto value = std::string_view{ptr};
-            if (isFlag(arg)) {
-                // flags take no value: an empty or true-like value sets the flag,
-                // a false-like value ("0", "false", "no") leaves it unset
-                auto isTrue = value.empty();
-                if (!isTrue) {
-                    try {
-                        isTrue = parseFromString<bool>(value);
-                    } catch (std::exception const& e) {
-                        throw std::runtime_error{"environment variable " + env + ": " + e.what()};
-                    }
-                }
-                if (isTrue) {
-                    arg.init();
-                    setByEnv.insert(&arg);
-                }
-                return;
-            }
-            arg.init();
-            arg.fromString(value);
-            setByEnv.insert(&arg);
-        });
-    }
-
-
     // parse args (argc/argv)
     auto activeBases = std::vector<ArgumentBase*>{}; // current commands whose sub arguments are of interest;
 
@@ -352,6 +308,59 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
         exit(0);
     }
 
+    // arguments that received their value through an environment variable
+    // (they count as given, e.g. when checking "required" arguments)
+    auto setByEnv = std::unordered_set<ArgumentBase const*>{};
+
+    auto isGivenOnCli = [&](ArgumentBase const* arg) {
+        return std::ranges::find(activeBases, arg) != activeBases.end();
+    };
+
+    // apply environment variables after the command line, so that
+    // - arguments given on the command line are not touched (CLI overwrites env)
+    // - children are only considered if their parent was given (CLI or env)
+    {
+        auto applyEnv = [&](ArgumentBase& arg) {
+            for (auto const& env : arg.env) {
+                auto ptr = std::getenv(env.c_str());
+                if (!ptr) continue;
+                auto value = std::string_view{ptr};
+                if (isFlag(arg)) {
+                    // flags take no value: an empty or true-like value sets the flag,
+                    // a false-like value ("0", "false", "no") leaves it unset
+                    auto isTrue = value.empty();
+                    if (!isTrue) {
+                        try {
+                            isTrue = parseFromString<bool>(value);
+                        } catch (std::exception const& e) {
+                            throw std::runtime_error{"environment variable " + env + ": " + e.what()};
+                        }
+                    }
+                    if (isTrue) {
+                        arg.init();
+                        setByEnv.insert(&arg);
+                    }
+                    continue;
+                }
+                arg.init();
+                arg.fromString(value);
+                setByEnv.insert(&arg);
+            }
+        };
+        auto visitAllArguments = std::function<void(std::vector<ArgumentBase*> const&)>{};
+        visitAllArguments = [&](auto const& args) {
+            for (auto arg : args) {
+                if (!isGivenOnCli(arg) && arg->init) {
+                    applyEnv(*arg);
+                }
+                if (isGivenOnCli(arg) || setByEnv.contains(arg)) {
+                    visitAllArguments(arg->children);
+                }
+            }
+        };
+        visitAllArguments(Register::getInstance().arguments);
+    }
+
     // create list of all triggers according to priority
     auto triggers = std::map<size_t, std::vector<std::tuple<clice::ArgumentBase*, std::function<void()>>>>{};
     auto f = std::function<void(std::vector<clice::ArgumentBase*>)>{};
@@ -388,8 +397,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
 
     // an argument counts as given, if it was given on the command line or via environment variable
     auto isGiven = [&](ArgumentBase const* arg) {
-        return std::ranges::find(activeBases, arg) != activeBases.end()
-            || setByEnv.contains(arg);
+        return isGivenOnCli(arg) || setByEnv.contains(arg);
     };
 
     // check if all active arguments got parameters
