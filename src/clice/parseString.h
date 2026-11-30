@@ -3,6 +3,7 @@
 #pragma once
 
 #include <algorithm>
+#include <cctype>
 #include <charconv>
 #include <cstdint>
 #include <filesystem>
@@ -95,7 +96,9 @@ template<typename T>
 auto parseFromString(std::string_view _str) -> T {
     auto str = std::string{_str};
     if constexpr (std::is_same_v<T, bool>) {
-        std::ranges::transform(str, str.begin(), ::tolower);
+        std::ranges::transform(str, str.begin(), [](char c) {
+            return static_cast<char>(std::tolower(static_cast<unsigned char>(c)));
+        });
         if (str == "true" or str == "1" or str == "yes") {
             return true;
         }
