@@ -179,7 +179,7 @@ R"abc(clice_GetOpts () {
     fi
 })abc", shellQuote(argv0), shellQuote(argv0));
     } else {
-        fmt::print("unknown generator for shell '{}', set CLICE_GENERATE_COMPLETION to \"bash\", \"zsh\" or the shell's pid ($$, linux only)\n", gen);
+        fmt::print(stderr, "unknown generator for shell '{}', set CLICE_GENERATE_COMPLETION to \"bash\", \"zsh\" or the shell's pid ($$, linux only)\n", gen);
         exit(1);
     }
 }
