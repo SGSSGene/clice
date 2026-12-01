@@ -74,7 +74,11 @@ inline auto singleDashArg(char c) -> std::string_view {
 inline void parseSingleDash(std::span<std::string_view> _args, std::vector<std::string_view>* unprocessedParameters) {
     auto argview = std::vector<std::string_view>{};
     bool allTrailing{false};
-    for (size_t i{0}; i < _args.size(); ++i) {
+    // argv[0] is the program name and must never be split
+    if (_args.size() > 0) {
+        argview.push_back(_args[0]);
+    }
+    for (size_t i{1}; i < _args.size(); ++i) {
         auto view = _args[i];
         if (allTrailing
             || view.size() <= 2
