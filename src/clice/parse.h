@@ -165,7 +165,11 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
         parseSingleDash(args, unprocessedParameters);
         return;
     }
-    assert(args.size() > 0);
+    // without any argv entries, parse as a program with an empty name
+    auto unnamed = std::vector<std::string_view>{std::string_view{}};
+    if (args.empty()) {
+        args = unnamed;
+    }
 
     clice::argv0 = args[0];
 
