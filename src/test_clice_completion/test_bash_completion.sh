@@ -61,7 +61,7 @@ expect_not_executed() {
 }
 
 complete_line './tool ' ./tool ''
-expect_reply "all root options" --mode add
+expect_reply "all root options" --input --mode add
 
 complete_line './tool ad' ./tool ad
 expect_reply "partial command" add
@@ -70,13 +70,18 @@ complete_line './tool add --s' ./tool add --s
 expect_reply "child option" --strict
 
 complete_line './tool add -' ./tool add -
-expect_reply "every name of an option" --mode --strict -s
+expect_reply "every name of an option" --input --mode --strict -s
 
 complete_line './tool --mode ' ./tool --mode ''
 expect_reply "mapping values" fast slow
 
 complete_line './tool --mode s' ./tool --mode s
 expect_reply "partial mapping value" slow
+
+# compopt only works inside a real completion, its error is irrelevant here
+touch notes.txt
+complete_line './tool --input ' ./tool --input '' 2>/dev/null
+expect_reply "file hint with plain candidates" bar foo notes.txt
 
 complete_line './tool "add" --s' ./tool '"add"' --s
 expect_reply "double quoted word" --strict

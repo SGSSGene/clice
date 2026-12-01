@@ -20,6 +20,12 @@ auto cliMode = clice::Argument {
     .value   = int{0},
     .mapping = {{{"fast", 0}, {"slow", 1}}},
 };
+auto cliInput = clice::Argument {
+    .args       = "--input",
+    .desc       = "input file",
+    .value      = std::string{},
+    .completion = [] { return std::vector<std::string>{" -f .txt", "foo", "bar"}; },
+};
 }
 
 int main(int argc, char** argv) {

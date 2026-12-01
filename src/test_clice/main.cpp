@@ -822,4 +822,14 @@ TEST_CASE("check clice regressions", "regression") {
         CHECK_THAT(help, Catch::Matchers::ContainsSubstring("\n  STRING "));
         CHECK_THAT(help, Catch::Matchers::ContainsSubstring("\n    --deep "));
     }
+
+    SECTION("invalid value from an environment variable names the variable") {
+        auto cliN = clice::Argument{ .args  = "--n",
+                                     .env   = {"CLICE_TEST_N"},
+                                     .value = int{0},
+        };
+        auto env  = ScopedEnv{"CLICE_TEST_N", "abc"};
+        auto args = std::vector<std::string_view>{"app"};
+        CHECK_THROWS_WITH(clice::parse(args), "environment variable CLICE_TEST_N: not a valid integer \"abc\"");
+    }
 }
