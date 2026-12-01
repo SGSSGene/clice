@@ -413,6 +413,16 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
         return isGivenOnCli(arg) || setByEnv.contains(arg);
     };
 
+    // names an argument in error messages: its id and quoted names,
+    // or for a positional argument without an id its value type
+    auto describe = [](ArgumentBase const* a) -> std::string {
+        if (a->args.empty()) {
+            return a->id.empty() ? typeToString(*a) : a->id;
+        }
+        auto names = "\"" + createParameterStrList(a->args) + "\"";
+        return a->id.empty() ? names : a->id + " " + names;
+    };
+
     // check if all active arguments got parameters
     for (size_t j{0}; j < activeBases.size(); ++j) {
         auto const& base = activeBases[activeBases.size()-j-1];
@@ -425,8 +435,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
             if (child->tags.contains("required")) {
                 if (!isGiven(child)) {
                     auto option = createParameterStrList(base->args);
-                    auto suboption = createParameterStrList(child->args);
-                    throw std::runtime_error{"option " + child->id + " \"" + suboption + "\" is required (enforced by \"" + option + "\")"};
+                    throw std::runtime_error{"option " + describe(child) + " is required (enforced by \"" + option + "\")"};
                 }
             }
         }
@@ -436,13 +445,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
     for (auto base : Register::getInstance().arguments) {
         if (base->tags.contains("required")) {
             if (!isGiven(base)) {
-                if (base->args.empty()) {
-                    // a positional argument has no names, so name it by its id or value type
-                    auto name = base->id.empty() ? typeToString(*base) : base->id;
-                    throw std::runtime_error{"option " + name + " is a required parameter"};
-                }
-                auto option = createParameterStrList(base->args);
-                throw std::runtime_error{"option " + base->id + " \"" + option + "\" is a required parameter"};
+                throw std::runtime_error{"option " + describe(base) + " is a required parameter"};
             }
         }
     }
