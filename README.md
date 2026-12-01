@@ -64,7 +64,7 @@ auto cliOpt = clice::Argument {
                                           //     {"mode1", 0},
                                           //     {"mode2", 1}
                                           // };
-    .tags        = {"sometag"},            // List of tags, known tags: "required" (value must be given), "ignore-required" (callback is run even if not all required values are present)
+    .tags        = {"sometag"},            // List of tags, known tags: "required" (value must be given), "ignore-required" (callback is run even if not all required values are present), "short: <name>" (shown instead of the value type in help)
 };
 
 auto my_complete() -> std::vector<std::string> {
@@ -164,7 +164,14 @@ auto cliTimeout = clice::Argument {
 ```
 
 #### `.completion` - callback to a completion function
-Helper function to support tab completion (TODO: requires better documentation)
+Returns the values offered when tab-completing this option's value, one string per candidate.
+The first returned line can be a hint that changes how the shell completes:
+
+- `" -f "` completes file names
+- `" -d "` completes directory names
+- `" -f .ext"` completes files with the extension `.ext`, plus the other returned candidates
+
+Options of type `std::filesystem::path` complete file names automatically, and options with a `.mapping` complete their keys.
 
 #### `.cb` - callback on argument present
 This function is called at the end of the parsing step.
@@ -191,10 +198,11 @@ auto cliLogLevel = clice::Argument {
 ```
 
 #### `.tags` - giving arguments magic properties
-Currently two tags are supported:
+Currently three tags are supported:
 
 - "required": enforces that the argument was given on the command line
 - "ignore-required": allows an argument's `.cb` function to be executed even if some "required" argument is missing (this is needed to implement something like '--help'). Such callbacks only run if no callback with a lower `cb_priority` that lacks this tag is triggered; otherwise parsing fails with an error naming the blocking option.
+- "short: <name>": shows `<name>` instead of the value type in the help page, e.g. `"short: FILE"` shows `--in FILE`
 
 
 ## Examples
