@@ -35,14 +35,14 @@ inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBas
     auto options = std::vector<std::tuple<std::string, std::string>>{};
     for (auto bases : activeBases) {
         for (auto arg : bases->children) {
-            if (!arg->args.empty()) {
-                options.emplace_back(arg->args[0], arg->desc);
+            for (auto const& name : arg->args) {
+                options.emplace_back(name, arg->desc);
             }
         }
     }
     for (auto arg : Register::getInstance().arguments) {
-        if (!arg->args.empty()) {
-            options.emplace_back(arg->args[0], arg->desc);
+        for (auto const& name : arg->args) {
+            options.emplace_back(name, arg->desc);
         }
     }
     //!TODO maybe we also want to show descriptions?
