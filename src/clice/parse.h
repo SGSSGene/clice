@@ -225,6 +225,14 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
     };
 
 
+    auto isKnownArg = [&](std::string_view str) {
+        if (findRootArg(str)) return true;
+        for (auto base : activeBases) {
+            if (findActiveArg(str, base)) return true;
+        }
+        return false;
+    };
+
     bool allTrailing = false;
     for (size_t i{1}; i < args.size(); ++i) {
         // make suggestion about next possible tokens
@@ -242,7 +250,9 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
             // walk up the arguments, until one active argument has a child with fitting parameter
             for (size_t j{0}; j < activeBases.size(); ++j) {
                 auto const& base = activeBases[activeBases.size()-j-1];
-                if (((!args[i].starts_with("-") or allTrailing or !base->tags.contains("multi")) and base->fromString) and (!base->tags.contains("multi") || base->args.size()>0 || allTrailing)) {
+                if (((!args[i].starts_with("-") or allTrailing or !base->tags.contains("multi")) and base->fromString)
+                    and (!base->tags.contains("multi") || base->args.size()>0 || allTrailing)
+                    and (allTrailing or !base->tags.contains("multi") or !isKnownArg(args[i]))) {
                     base->fromString(args[i]);
                     return;
                 }
