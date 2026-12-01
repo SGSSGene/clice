@@ -228,7 +228,12 @@ auto parseFromString(std::string_view _str) -> T {
         auto ss = std::istringstream{str.substr(0, numberEnd)};
         ss.imbue(std::locale::classic());
         if (not (ss >> ret)) {
-            throw std::runtime_error{std::string{"not a valid floating-point number \""} + str + "\""};
+            // the numeric part was validated above, so a failure means the
+            // value is not representable in T
+            auto range = std::ostringstream{};
+            range.imbue(std::locale::classic());
+            range << "[" << std::numeric_limits<T>::lowest() << ", " << std::numeric_limits<T>::max() << "]";
+            throw std::runtime_error{std::string{"floating-point number \""} + str + "\" out of range " + range.str()};
         }
         // parse floats/doubles and convert if they are angles or have other suffixes
         if (numberEnd < str.size()) {
