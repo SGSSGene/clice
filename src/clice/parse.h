@@ -351,7 +351,11 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
                     continue;
                 }
                 arg.init();
-                arg.fromString(value);
+                try {
+                    arg.fromString(value);
+                } catch (std::exception const& e) {
+                    throw std::runtime_error{"environment variable " + env + ": " + e.what()};
+                }
                 setByEnv.insert(&arg);
             }
         };
