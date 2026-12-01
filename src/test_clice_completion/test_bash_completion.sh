@@ -106,4 +106,13 @@ expect_not_executed "command separator ;" \
 expect_not_executed "command substitution in double quotes" \
     './tool "$(touch pwned)" ' ./tool '"$(touch pwned)"' ''
 
+# a program path with a space must be registered as one word
+ln -s "${TOOL}" "my tool"
+if (eval "$(CLICE_GENERATE_COMPLETION=$$ "./my tool")" && complete -p "./my tool" "my tool") >/dev/null 2>&1; then
+    echo "passed: program path with a space"
+else
+    echo "FAILED: program path with a space: completion is not registered for './my tool' and 'my tool'"
+    FAILED=1
+fi
+
 exit ${FAILED}

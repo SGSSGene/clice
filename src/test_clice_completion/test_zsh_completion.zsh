@@ -124,4 +124,15 @@ expect_not_executed "command substitution \$(...)" ./tool '$(touch pwned)' ''
 expect_not_executed "command substitution \$(...) in double quotes" ./tool '"$(touch pwned)"' ''
 expect_not_executed "backticks" ./tool '`touch pwned`' ''
 
+# a program path with a space must be registered as one word
+ln -s "${TOOL}" "my tool"
+COMPDEF_PATTERN=""
+eval "$(CLICE_GENERATE_COMPLETION=$$ "./my tool")"
+if [[ "my tool" == ${~COMPDEF_PATTERN} && "./my tool" == ${~COMPDEF_PATTERN} && "tool" != ${~COMPDEF_PATTERN} ]]; then
+    echo "passed: program path with a space"
+else
+    echo "FAILED: program path with a space: pattern '${COMPDEF_PATTERN}'"
+    FAILED=1
+fi
+
 exit ${FAILED}

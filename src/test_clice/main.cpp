@@ -832,4 +832,37 @@ TEST_CASE("check clice regressions", "regression") {
         auto args = std::vector<std::string_view>{"app"};
         CHECK_THROWS_WITH(clice::parse(args), "environment variable CLICE_TEST_N: not a valid integer \"abc\"");
     }
+
+    SECTION("multi-value option stops at a known command") {
+        auto cliInts  = clice::Argument{ .args  = "--ints",
+                                         .value = std::vector<int>{},
+        };
+        auto cliNames = clice::Argument{ .args  = "--names",
+                                         .value = std::vector<std::string>{},
+        };
+        auto cliAdd   = clice::Argument{ .args = "add" };
+        SECTION("command after the values") {
+            auto args = std::vector<std::string_view>{"app", "--ints", "1", "2", "add"};
+            clice::parse(args);
+            CHECK(*cliInts == std::vector<int>{1, 2});
+            CHECK(cliAdd);
+        }
+        SECTION("-- passes a command name as a value") {
+            auto args = std::vector<std::string_view>{"app", "--names", "--", "add"};
+            clice::parse(args);
+            CHECK(*cliNames == std::vector<std::string>{"add"});
+            CHECK(!cliAdd);
+        }
+    }
+
+    SECTION("mapping can be set to std::nullopt") {
+        // compiling this checks that class template argument deduction accepts std::nullopt
+        auto cliMode = clice::Argument{ .args    = "--mode",
+                                        .value   = int{0},
+                                        .mapping = std::nullopt,
+        };
+        auto args = std::vector<std::string_view>{"app", "--mode", "5"};
+        clice::parse(args);
+        CHECK(*cliMode == 5);
+    }
 }
