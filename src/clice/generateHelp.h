@@ -215,8 +215,8 @@ inline auto generateHelp() -> std::string {
                 return fmt::format("(default: {})", *defaultValue);
             }();
 
-            ret = ret + fmt::format("{:<{}} - {} {}\n", typeAsString, longestWord, arg->desc, tagstr);
-            f(arg->children, ind);
+            ret = ret + fmt::format("{:<{}} - {} {}\n", ind + typeAsString, longestWord, arg->desc, tagstr);
+            f(arg->children, ind + "  ");
         }
 
         for (auto arg : args) {
