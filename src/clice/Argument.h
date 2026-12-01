@@ -193,7 +193,9 @@ struct Argument {
     std::function<std::vector<std::string>()> completion{};
     CBType                                            cb{[]{}};
     size_t                                            cb_priority{100}; // lower priorities will be triggered before larger ones
-    std::optional<std::vector<std::pair<std::string, T>>> mapping{}; // keys in declaration order
+    // keys in declaration order; type_identity_t keeps T out of class template argument
+    // deduction, so .mapping = std::nullopt works and T is deduced from .value
+    std::optional<std::vector<std::pair<std::string, std::type_identity_t<T>>>> mapping{};
     std::unordered_set<std::string>                   tags{};  // known tags: "required", "ignore-required", "short: <name>" (see README)
 
     operator bool() const {
