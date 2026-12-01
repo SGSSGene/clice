@@ -60,10 +60,10 @@ auto cliOpt = clice::Argument {
     .cb_priority = 100,                   // Orders callbacks of multiple arguments; lower values run first (default 100)
     .mapping     = std::nullopt,          // A mapping from strings to values, no mapping used if not given (or std::nullopt)
                                           // e.g. (for a string to int mapping)
-                                          // std::unordered_map<std::string, int> {
+                                          // {{
                                           //     {"mode1", 0},
                                           //     {"mode2", 1}
-                                          // };
+                                          // }};
     .tags        = {"sometag"},            // List of tags, known tags: "required" (value must be given), "ignore-required" (callback is run even if not all required values are present), "short: <name>" (shown instead of the value type in help)
 };
 
@@ -188,12 +188,12 @@ auto cliLogLevel = clice::Argument {
     .args    = {"-l", "--log_level"},
     .desc    = "log level, valid values: \"none\", \"error\", \"warning\" and \"verbose\"",
     .value   = size_t{0},
-    .mapping = std::unordered_map<std::string, size_t> {
+    .mapping = {{
         {"none", 0},
         {"error", 1},
         {"warning", 2},
         {"verbose", 3}
-    }
+    }}
 };
 ```
 
