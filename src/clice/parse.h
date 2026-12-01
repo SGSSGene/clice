@@ -45,10 +45,6 @@ inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBas
             options.emplace_back(arg->args[0], arg->desc);
         }
     }
-    size_t longestWord = {};
-    for (auto const& [arg, desc] : options) {
-        longestWord = std::max(longestWord, arg.size());
-    }
     //!TODO maybe we also want to show descriptions?
 
     std::ranges::sort(options);
