@@ -140,6 +140,15 @@ constexpr bool HasPushBack = requires {
     { std::declval<S>().push_back(std::declval<typename S::value_type>()) };
 };
 
+// value of a mapping key, nullptr if the key is not part of the mapping
+template <typename T>
+auto findMapping(std::vector<std::pair<std::string, T>> const& mapping, std::string_view key) -> T const* {
+    for (auto const& [k, v] : mapping) {
+        if (k == key) return &v;
+    }
+    return nullptr;
+}
+
 template <typename T = std::nullptr_t, typename CBType = std::function<void()>, typename ...TParents>
 struct Argument {
     Argument<TParents...>*     parent{};
@@ -156,7 +165,7 @@ struct Argument {
     std::function<std::vector<std::string>()> completion{};
     CBType                                            cb{[]{}};
     size_t                                            cb_priority{100}; // lower priorities will be triggered before larger ones
-    std::optional<std::unordered_map<std::string, T>> mapping{};
+    std::optional<std::vector<std::pair<std::string, T>>> mapping{}; // keys in declaration order
     std::unordered_set<std::string>                   tags{};  // known tags "required"
 
     operator bool() const {
@@ -256,7 +265,7 @@ struct Argument {
                 } else if constexpr (std::is_arithmetic_v<T>) {
                     arg.fromString = [&](std::string_view s) {
                         if (desc.mapping) {
-                            if (!desc.mapping->contains(std::string{s})) {
+                            if (!findMapping(*desc.mapping, s)) {
                                 std::string validValues{};
                                 for (auto [key, value] : *desc.mapping) {
                                     validValues += key + ", ";
@@ -267,7 +276,7 @@ struct Argument {
                                 }
                                 throw std::runtime_error{"invalid value \"" + std::string{s} + "\". Valid values are: [ " + validValues + " ]"};
                             }
-                            desc.value = desc.mapping->at(std::string{s});
+                            desc.value = *findMapping(*desc.mapping, s);
                         } else {
                             if (desc.suffix) {
                                 if (!s.ends_with(desc.suffix.value())) {
@@ -286,7 +295,7 @@ struct Argument {
                                      || std::is_enum_v<T>) {
                     arg.fromString = [&](std::string_view s) {
                         if (desc.mapping) {
-                            if (!desc.mapping->contains(std::string{s})) {
+                            if (!findMapping(*desc.mapping, s)) {
                                 std::string validValues{};
                                 for (auto [key, value] : *desc.mapping) {
                                     validValues += key + ", ";
@@ -298,7 +307,7 @@ struct Argument {
                                 throw std::runtime_error{"invalid value \"" + std::string{s} + "\". Valid values are: [ " + validValues + " ]"};
                             }
 
-                            desc.value = desc.mapping->at(std::string{s});
+                            desc.value = *findMapping(*desc.mapping, s);
                         } else {
                             desc.value = parseFromString<T>(s);
                         }
