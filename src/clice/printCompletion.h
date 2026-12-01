@@ -96,6 +96,7 @@ function clice_GetOpts ()
         fi
     done
 
+    local -a HINTS
     readarray -t HINTS <<< "$(
         for W in "${ENVS[@]}"; do
             export "${W}"
@@ -106,27 +107,28 @@ function clice_GetOpts ()
     if [ "${HINTS[0]}" == " -d " ]; then
         compopt -o filenames
         local IFS=$'\n'
-        COMPREPLY=( $(compgen -d -- ${2}) )
+        COMPREPLY=( $(compgen -d -- "${2}") )
     elif [ "${HINTS[0]}" == " -f " ]; then
         compopt -o filenames
         local IFS=$'\n'
-        COMPREPLY=( $(compgen -f -- ${2}) )
+        COMPREPLY=( $(compgen -f -- "${2}") )
     elif [[ "${HINTS[0]}" =~ " -f " ]]; then
         compopt -o filenames
-        parts=(${HINTS[0]})
-        EXT="${parts[1]}"
+        local -a parts=(${HINTS[0]})
+        local EXT="${parts[1]}"
 
-        HINTS=$(printf "%q:" "${HINTS[@]}")
-        unset HINTS[0]
-        unset HINTS[1]
-        local IFS=":"
-        if [ ${#HINTS[@]} -gt 0 ]; then
-            readarray -t COMPREPLY <<< $(compgen -W '${HINTS[@]}' -- "${WORD_TO_COMPLETE}")
-        fi
+        # the remaining lines are plain completions, filtered by the prefix typed so far
+        local HINT
+        COMPREPLY=()
+        for HINT in "${HINTS[@]:1}"; do
+            if [[ -n "${HINT}" && "${HINT}" == "${WORD_TO_COMPLETE}"* ]]; then
+                COMPREPLY+=("${HINT}")
+            fi
+        done
 
         local IFS=$'\n'
-        COMPREPLY+=( $(compgen -d -- ${2}) )
-        COMPREPLY+=( $(compgen -f -X '!*'${EXT} -- ${2}) )
+        COMPREPLY+=( $(compgen -d -- "${2}") )
+        COMPREPLY+=( $(compgen -f -X "!*${EXT}" -- "${2}") )
 
     elif [ ${#HINTS} -eq 0 ]; then
         COMPREPLY=()
