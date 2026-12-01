@@ -485,7 +485,21 @@ inline void parse(Parse const& parse) {
     };
 
     auto wrappedWithHelp = [&](auto cb) {
-        auto cliHelp    = clice::Argument{ .args   = {"-h", "--help"},
+        // only register the help names the program does not already use itself
+        auto helpNames = ListOfStrings{};
+        for (auto name : {"-h", "--help"}) {
+            auto taken = std::ranges::any_of(Register::getInstance().arguments, [&](ArgumentBase const* a) {
+                return std::ranges::find(a->args, name) != a->args.end();
+            });
+            if (!taken) {
+                helpNames.push_back(name);
+            }
+        }
+        if (helpNames.empty()) {
+            cb();
+            return;
+        }
+        auto cliHelp    = clice::Argument{ .args   = helpNames,
                                            .desc   = "prints the help page",
                                            .cb     = [&](){
                                                 if (parse.desc.size()) {
