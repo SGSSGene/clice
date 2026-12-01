@@ -353,6 +353,12 @@ struct Argument {
                 } else if constexpr (std::same_as<char, T>) {
                     if (desc.mapping) return reverseMapping(desc.value);
                     return std::string(1, desc.value);
+                } else if constexpr (std::floating_point<T>) {
+                    if (desc.mapping) return reverseMapping(desc.value);
+                    // shortest representation that reads back as the same value (to_string would always use 6 decimals)
+                    char buf[64];
+                    auto res = std::to_chars(buf, buf + sizeof(buf), desc.value);
+                    return std::string{buf, res.ptr};
                 } else if constexpr (std::is_arithmetic_v<T>) {
                     if (desc.mapping) return reverseMapping(desc.value);
                     return std::to_string(desc.value);
