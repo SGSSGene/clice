@@ -31,6 +31,14 @@ inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBas
         }
         return;
     }
+    // a single-value option takes the next word whatever it is, suggesting
+    // option names would only turn them into its value
+    if (activeBases.size() and activeBases.back()->fromString and !activeBases.back()->tags.contains("multi")) {
+        if (activeBases.back()->type_index == std::type_index(typeid(bool))) {
+            fmt::print("false\ntrue\n");
+        }
+        return;
+    }
 
     auto options = std::vector<std::tuple<std::string, std::string>>{};
     for (auto bases : activeBases) {

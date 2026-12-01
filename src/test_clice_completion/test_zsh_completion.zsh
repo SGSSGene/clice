@@ -97,10 +97,10 @@ expect_not_executed() {
 
 # the tool prints all candidates, filtering by prefix is done by zsh's compadd
 complete_words ./tool ''
-expect_offered "all root options" --input --mode add
+expect_offered "all root options" --color --input --mode --name add
 
 complete_words ./tool add --s
-expect_offered "child option" --input --mode --strict -s add
+expect_offered "child option" --color --input --mode --name --strict -s add
 
 complete_words ./tool --mode ''
 expect_offered "mapping values" fast slow
@@ -111,14 +111,24 @@ expect_offered "mapping values with prefix" fast slow
 complete_words ./tool --input ''
 expect_offered "file hint with plain candidates" "_files -g *.txt" bar foo
 
+# a single-value option takes the next word, option names must not be offered
+complete_words ./tool --name ''
+expect_offered "value of an option without completion"
+
+complete_words ./tool --name -
+expect_offered "dash value of an option without completion"
+
+complete_words ./tool --color ''
+expect_offered "bool value" false true
+
 complete_words ./tool '"add"' ''
-expect_offered "double quoted word" --input --mode --strict -s add
+expect_offered "double quoted word" --color --input --mode --name --strict -s add
 
 complete_words ./tool "'add'" ''
-expect_offered "single quoted word" --input --mode --strict -s add
+expect_offered "single quoted word" --color --input --mode --name --strict -s add
 
 complete_words ./tool 'a\dd' ''
-expect_offered "backslash escaped word" --input --mode --strict -s add
+expect_offered "backslash escaped word" --color --input --mode --name --strict -s add
 
 expect_not_executed "command substitution \$(...)" ./tool '$(touch pwned)' ''
 expect_not_executed "command substitution \$(...) in double quotes" ./tool '"$(touch pwned)"' ''

@@ -26,6 +26,16 @@ auto cliInput = clice::Argument {
     .value      = std::string{},
     .completion = [] { return std::vector<std::string>{" -f .txt", "foo", "bar"}; },
 };
+auto cliName = clice::Argument {
+    .args  = "--name",
+    .desc  = "a name, without completion",
+    .value = std::string{},
+};
+auto cliColor = clice::Argument {
+    .args  = "--color",
+    .desc  = "a bool value",
+    .value = false,
+};
 }
 
 int main(int argc, char** argv) {
