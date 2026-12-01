@@ -422,7 +422,8 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
         auto const& base = activeBases[activeBases.size()-j-1];
         if (!base->tags.contains("multi") && base->fromString) {
             auto param = createParameterStrList(base->args);
-            throw std::runtime_error{"option \"" + base->id + "\" \"" + param + "\" is missing a value (2)"};
+            auto idPart = base->id.empty() ? std::string{} : "\"" + base->id + "\" ";
+            throw std::runtime_error{"option " + idPart + "\"" + param + "\" is missing a value (2)"};
         }
         for (auto child : base->children) {
             if (child->tags.contains("required")) {
