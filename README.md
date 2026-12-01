@@ -280,6 +280,9 @@ int main(int argc, char** argv) {
 Just run `eval "$(CLICE_GENERATE_COMPLETION=$$ ./clice-demo)"` and enjoy
 tab-completion when running `./clice-demo` programs.
 
+With `$$`, clice detects the shell through `/proc`, which only exists on Linux.
+On other systems name the shell instead, e.g. `eval "$(CLICE_GENERATE_COMPLETION=zsh ./clice-demo)"` (or `bash`).
+
 ## Other projects
 
 There are many other C++ CLI parsers out there. Maybe you should also write your own?

@@ -23,11 +23,15 @@ inline auto shellQuote(std::string_view s) -> std::string {
 }
 
 inline void printCompletion(std::string gen) {
-    auto path = std::filesystem::path{fmt::format("/proc/{}/exe", gen)};
-    if (is_symlink(path)) {
-        path = read_symlink(path);
+    // gen is either the name of the shell, or the pid of the shell, which is
+    // resolved through /proc (only available on linux)
+    if (gen != "bash" && gen != "zsh") {
+        auto path = std::filesystem::path{fmt::format("/proc/{}/exe", gen)};
+        if (is_symlink(path)) {
+            path = read_symlink(path);
+        }
+        gen = path.filename().string();
     }
-    gen = path.filename().string();
     if (gen == std::string{"bash"}) {
         fmt::print("{}\ncomplete -F clice_GetOpts {} {}",
 R"bash(function _clice_dequote ()
@@ -175,7 +179,7 @@ R"abc(clice_GetOpts () {
     fi
 })abc", shellQuote(argv0), shellQuote(argv0));
     } else {
-        fmt::print("unknown generator for shell '{}'\n", gen);
+        fmt::print("unknown generator for shell '{}', set CLICE_GENERATE_COMPLETION to \"bash\", \"zsh\" or the shell's pid ($$, linux only)\n", gen);
         exit(1);
     }
 }
