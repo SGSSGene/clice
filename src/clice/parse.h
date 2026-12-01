@@ -440,6 +440,11 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
     for (auto base : Register::getInstance().arguments) {
         if (base->tags.contains("required")) {
             if (!isGiven(base)) {
+                if (base->args.empty()) {
+                    // a positional argument has no names, so name it by its id or value type
+                    auto name = base->id.empty() ? typeToString(*base) : base->id;
+                    throw std::runtime_error{"option " + name + " is a required parameter"};
+                }
                 auto option = createParameterStrList(base->args);
                 throw std::runtime_error{"option " + base->id + " \"" + option + "\" is a required parameter"};
             }
