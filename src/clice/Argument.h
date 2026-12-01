@@ -44,7 +44,7 @@ struct ArgumentBase {
     std::function<void(std::string_view)>       fromString;
     std::function<std::optional<std::string>()> toString;
     std::function<void()> cb;
-    size_t                cb_priority;
+    size_t                cb_priority{100};
 
     ArgumentBase() = delete;
     ArgumentBase(ArgumentBase* parent, std::type_index idx);
