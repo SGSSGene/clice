@@ -398,17 +398,24 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
     };
     f(clice::Register::getInstance().arguments);
 
+    // names an argument in error messages: its id and quoted names,
+    // or for a positional argument without an id its value type
+    auto describe = [](ArgumentBase const* a) -> std::string {
+        if (a->args.empty()) {
+            return a->id.empty() ? typeToString(*a) : a->id;
+        }
+        auto names = "\"" + createParameterStrList(a->args) + "\"";
+        return a->id.empty() ? names : a->id + " " + names;
+    };
+
     // trigger all calls that have an "ignore-required" tag
     {
         bool only_ignore = true;
         ArgumentBase const* blocker = nullptr;
-        auto name = [](ArgumentBase const* a) {
-            return a->args.empty() ? a->id : a->args[0];
-        };
         for (auto const& [level, cbs] : triggers) {
             for (auto const& [arg, cb] : cbs) {
                 if (!only_ignore && arg->tags.contains("ignore-required")) {
-                    throw std::runtime_error{"option " + name(arg) + " could not run, since option " + name(blocker) + " runs before it and does not have the \"ignore-required\" tag"};
+                    throw std::runtime_error{"option " + describe(arg) + " could not run, since option " + describe(blocker) + " runs before it and does not have the \"ignore-required\" tag"};
                 }
                 if (!arg->tags.contains("ignore-required")) {
                     // do not execute any further callback
@@ -427,16 +434,6 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
         return isGivenOnCli(arg) || setByEnv.contains(arg);
     };
 
-    // names an argument in error messages: its id and quoted names,
-    // or for a positional argument without an id its value type
-    auto describe = [](ArgumentBase const* a) -> std::string {
-        if (a->args.empty()) {
-            return a->id.empty() ? typeToString(*a) : a->id;
-        }
-        auto names = "\"" + createParameterStrList(a->args) + "\"";
-        return a->id.empty() ? names : a->id + " " + names;
-    };
-
     // check if all active arguments got parameters
     for (size_t j{0}; j < activeBases.size(); ++j) {
         auto const& base = activeBases[activeBases.size()-j-1];
@@ -448,8 +445,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
         for (auto child : base->children) {
             if (child->tags.contains("required")) {
                 if (!isGiven(child)) {
-                    auto option = createParameterStrList(base->args);
-                    throw std::runtime_error{"option " + describe(child) + " is required (enforced by \"" + option + "\")"};
+                    throw std::runtime_error{"option " + describe(child) + " is required (enforced by " + describe(base) + ")"};
                 }
             }
         }
