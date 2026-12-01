@@ -15,7 +15,6 @@
 #include <string>
 #include <typeindex>
 #include <typeinfo>
-#include <unordered_map>
 #include <unordered_set>
 #include <utility>
 #include <vector>
@@ -166,7 +165,7 @@ struct Argument {
     CBType                                            cb{[]{}};
     size_t                                            cb_priority{100}; // lower priorities will be triggered before larger ones
     std::optional<std::vector<std::pair<std::string, T>>> mapping{}; // keys in declaration order
-    std::unordered_set<std::string>                   tags{};  // known tags "required"
+    std::unordered_set<std::string>                   tags{};  // known tags: "required", "ignore-required", "short: <name>" (see README)
 
     operator bool() const {
         return isSet;
