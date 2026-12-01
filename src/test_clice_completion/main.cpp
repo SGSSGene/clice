@@ -11,7 +11,7 @@ auto cliAdd = clice::Argument {
 };
 auto cliStrict = clice::Argument {
     .parent = &cliAdd,
-    .args   = "--strict",
+    .args   = {"-s", "--strict"},
     .desc   = "strictly adding",
 };
 auto cliMode = clice::Argument {

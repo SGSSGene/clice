@@ -741,4 +741,85 @@ TEST_CASE("check clice regressions", "regression") {
         CHECK_THAT(help, Catch::Matchers::ContainsSubstring("(default: a)"));
         CHECK_THAT(help, !Catch::Matchers::ContainsSubstring("(default: 97)"));
     }
+
+    SECTION("missing value message names the option") {
+        auto cliOut = clice::Argument{ .args  = "--out",
+                                       .value = std::string{},
+        };
+        auto cliIn  = clice::Argument{ .args  = "--in",
+                                       .id    = "FILE",
+                                       .value = std::string{},
+        };
+        SECTION("without id") {
+            auto args = std::vector<std::string_view>{"app", "--out"};
+            CHECK_THROWS_WITH(clice::parse(args), "option \"--out\" is missing a value");
+        }
+        SECTION("with id") {
+            auto args = std::vector<std::string_view>{"app", "--in"};
+            CHECK_THROWS_WITH(clice::parse(args), "option \"FILE\" \"--in\" is missing a value");
+        }
+    }
+
+    SECTION("required argument messages name the argument") {
+        auto args = std::vector<std::string_view>{"app"};
+        SECTION("named option without id") {
+            auto cliFile = clice::Argument{ .args  = "--file",
+                                            .value = std::string{},
+                                            .tags  = {"required"},
+            };
+            CHECK_THROWS_WITH(clice::parse(args), "option \"--file\" is a required parameter");
+        }
+        SECTION("positional argument without id") {
+            auto cliInput = clice::Argument{ .value = std::string{},
+                                             .tags  = {"required"},
+            };
+            CHECK_THROWS_WITH(clice::parse(args), "option STRING is a required parameter");
+        }
+        SECTION("positional child of a command") {
+            auto cliCmd   = clice::Argument{ .args = "cmd" };
+            auto cliInput = clice::Argument{ .parent = &cliCmd,
+                                             .value  = std::string{},
+                                             .tags   = {"required"},
+            };
+            auto cmdArgs = std::vector<std::string_view>{"app", "cmd"};
+            CHECK_THROWS_WITH(clice::parse(cmdArgs), "option STRING is required (enforced by \"cmd\")");
+        }
+    }
+
+    SECTION("empty argv is parsed as a program without a name") {
+        auto cliFlag = clice::Argument{ .args = "--flag" };
+        CHECK_NOTHROW(clice::parse(0, nullptr));
+        CHECK(clice::argv0.empty());
+        CHECK(!cliFlag);
+    }
+
+    SECTION("help page lists mapping keys in declaration order") {
+        auto cliMode = clice::Argument{ .args    = "--mode",
+                                        .value   = int{0},
+                                        .mapping = {{{"zeta", 0}, {"alpha", 1}, {"mid", 2}}},
+        };
+        auto help = clice::generateHelp();
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("[zeta|alpha|mid]"));
+    }
+
+    SECTION("help page shows small floating-point defaults exactly") {
+        auto cliEps = clice::Argument{ .args  = "--eps",
+                                       .value = 1e-9,
+        };
+        auto help = clice::generateHelp();
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("(default: 1e-09)"));
+    }
+
+    SECTION("help page indents positional arguments under their command") {
+        auto cliRun  = clice::Argument{ .args = "run" };
+        auto cliPos  = clice::Argument{ .parent = &cliRun,
+                                        .value  = std::string{},
+        };
+        auto cliDeep = clice::Argument{ .parent = &cliPos,
+                                        .args   = "--deep",
+        };
+        auto help = clice::generateHelp();
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("\n  STRING "));
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("\n    --deep "));
+    }
 }

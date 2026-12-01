@@ -69,6 +69,9 @@ expect_reply "partial command" add
 complete_line './tool add --s' ./tool add --s
 expect_reply "child option" --strict
 
+complete_line './tool add -' ./tool add -
+expect_reply "every name of an option" --mode --strict -s
+
 complete_line './tool --mode ' ./tool --mode ''
 expect_reply "mapping values" fast slow
 
