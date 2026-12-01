@@ -194,7 +194,7 @@ auto cliLogLevel = clice::Argument {
 Currently two tags are supported:
 
 - "required": enforces that the argument was given on the command line
-- "ignore-required": allows an argument's `.cb` function to be executed even if some "required" argument is missing (this is needed to implement something like '--help')
+- "ignore-required": allows an argument's `.cb` function to be executed even if some "required" argument is missing (this is needed to implement something like '--help'). Such callbacks only run if no callback with a lower `cb_priority` that lacks this tag is triggered; otherwise parsing fails with an error naming the blocking option.
 
 
 ## Examples

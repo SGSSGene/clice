@@ -391,13 +391,18 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
     // trigger all calls that have an "ignore-required" tag
     {
         bool only_ignore = true;
+        ArgumentBase const* blocker = nullptr;
+        auto name = [](ArgumentBase const* a) {
+            return a->args.empty() ? a->id : a->args[0];
+        };
         for (auto const& [level, cbs] : triggers) {
             for (auto const& [arg, cb] : cbs) {
                 if (!only_ignore && arg->tags.contains("ignore-required")) {
-                    throw std::runtime_error{"option " + arg->id + " could not run, since a higher priority option is missing an \"ignore-required\" tag"};
+                    throw std::runtime_error{"option " + name(arg) + " could not run, since option " + name(blocker) + " runs before it and does not have the \"ignore-required\" tag"};
                 }
                 if (!arg->tags.contains("ignore-required")) {
                     // do not execute any further callback
+                    if (only_ignore) blocker = arg;
                     only_ignore = false;
                 }
                 if (only_ignore) {
