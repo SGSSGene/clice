@@ -251,14 +251,6 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
                     activeBases.push_back(arg);
                     return;
                 }
-                if (!base->tags.contains("multi") && base->fromString) {
-                    auto param = std::string{};
-                    for (auto const& a : base->args) {
-                        param += a + ", ";
-                    }
-                    param.pop_back(); param.pop_back();
-                    throw std::runtime_error{"option \"" + param + "\" is missing a value (1)"};
-                }
             }
             auto arg = findRootArg(args[i]);
             if (arg) {
@@ -427,7 +419,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
         if (!base->tags.contains("multi") && base->fromString) {
             auto param = createParameterStrList(base->args);
             auto idPart = base->id.empty() ? std::string{} : "\"" + base->id + "\" ";
-            throw std::runtime_error{"option " + idPart + "\"" + param + "\" is missing a value (2)"};
+            throw std::runtime_error{"option " + idPart + "\"" + param + "\" is missing a value"};
         }
         for (auto child : base->children) {
             if (child->tags.contains("required")) {
