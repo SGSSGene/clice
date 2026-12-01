@@ -16,7 +16,7 @@ inline void printCompletion(std::string gen) {
     }
     gen = path.filename().string();
     if (gen == std::string{"bash"}) {
-        fmt::print("{}\ncomplete -F clice_GetOpts {}",
+        fmt::print("{}\ncomplete -F clice_GetOpts {} {}",
 R"bash(function _clice_dequote ()
 {
     # Removes shell quoting ('...', "...", \x and a leading ~) from word $1 and
@@ -139,7 +139,7 @@ function clice_GetOpts ()
             fi
         done
     fi
-})bash", argv0);
+})bash", argv0, std::filesystem::path{argv0}.filename().string());
     } else if (gen == std::string{"zsh"}) {
         fmt::print("{}\ncompdef clice_GetOpts -P \"(|*/)$(basename {})\" -N\nunset \"_comps[$(basename {})]\"\n",
 R"abc(clice_GetOpts () {
