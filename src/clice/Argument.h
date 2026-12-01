@@ -58,6 +58,8 @@ struct ArgumentBase {
 
 struct Register {
     std::vector<ArgumentBase*> arguments;
+    std::unordered_set<ArgumentBase const*> constructed; // arguments that can accept children
+    std::vector<ArgumentBase*> pending;                  // children whose parent is not constructed yet
 
     static auto getInstance() -> Register& {
         static Register instance;
@@ -69,28 +71,55 @@ inline ArgumentBase::ArgumentBase(ArgumentBase* parent, std::type_index idx)
     : parent{parent}
     , type_index{idx}
 {
+    auto& reg = Register::getInstance();
     if (parent) {
-        parent->children.push_back(this);
+        // if parent exists, add itself to parent list
+        if (reg.constructed.contains(parent)) {
+            parent->children.push_back(this);
+        } else {
+            // if parent is not constructed yet, ad ditself to a pending list.
+            reg.pending.push_back(this);
+        }
     } else {
-        // check this child does not exist yet
-        Register::getInstance().arguments.push_back(this);
+        reg.arguments.push_back(this);
+    }
+
+    // adopt children that were constructed before this argument
+    for (auto child : reg.pending) {
+        if (child->parent == this) {
+            children.push_back(child);
+        }
+    }
+    std::erase_if(reg.pending, [&](ArgumentBase* child) { return child->parent == this; });
+    reg.constructed.insert(this);
+    for (auto child : children) {
+        child->validateOrThrowInvariant();
     }
 }
 
 inline ArgumentBase::~ArgumentBase() {
+    auto& reg = Register::getInstance();
     if (parent) {
-        auto& children = parent->children;
-        children.erase(std::remove(children.begin(), children.end(), this), children.end());
+        if (reg.constructed.contains(parent)) {
+            auto& children = parent->children;
+            children.erase(std::remove(children.begin(), children.end(), this), children.end());
+        }
     } else {
-        auto& children = Register::getInstance().arguments;
+        auto& children = reg.arguments;
         children.erase(std::remove(children.begin(), children.end(), this), children.end());
     }
+    std::erase(reg.pending, this);
+    reg.constructed.erase(this);
     for (auto child : children) {
         child->parent = nullptr;
     }
 }
 
 inline void ArgumentBase::validateOrThrowInvariant() const {
+    // a child whose parent is not constructed yet is checked once the parent adopts it
+    if (parent && !Register::getInstance().constructed.contains(parent)) {
+        return;
+    }
     auto const& self = *this;
     auto checkAgainstOther = [&](ArgumentBase const* child) {
         if (&self == child) return;
