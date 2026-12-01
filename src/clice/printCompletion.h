@@ -154,6 +154,8 @@ R"abc(clice_GetOpts () {
     elif [[ "${completions}" =~ " -f " ]]; then
         EXT="$(echo "${completions}" | cut -d ' ' -f 3)"
         _files -g "*${EXT}"
+        # the remaining lines are plain completions
+        compadd -- "${completions[@]:1}"
     else
         compadd -- "${completions[@]}"
     fi
