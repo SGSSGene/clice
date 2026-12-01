@@ -8,6 +8,20 @@
 
 namespace clice {
 
+// quotes a string as a single word for bash/zsh code, e.g. a program path with spaces
+inline auto shellQuote(std::string_view s) -> std::string {
+    auto ret = std::string{"'"};
+    for (auto c : s) {
+        if (c == '\'') {
+            ret += "'\\''";
+        } else {
+            ret += c;
+        }
+    }
+    ret += "'";
+    return ret;
+}
+
 inline void printCompletion(std::string gen) {
     auto path = std::filesystem::path{fmt::format("/proc/{}/exe", gen)};
     if (is_symlink(path)) {
@@ -140,7 +154,7 @@ function clice_GetOpts ()
             fi
         done
     fi
-})bash", argv0, std::filesystem::path{argv0}.filename().string());
+})bash", shellQuote(argv0), shellQuote(std::filesystem::path{argv0}.filename().string()));
     } else if (gen == std::string{"zsh"}) {
         fmt::print("{}\ncompdef clice_GetOpts -P \"(|*/)$(basename {})\" -N\nunset \"_comps[$(basename {})]\"\n",
 R"abc(clice_GetOpts () {
@@ -159,7 +173,7 @@ R"abc(clice_GetOpts () {
     else
         compadd -- "${completions[@]}"
     fi
-})abc", argv0, argv0);
+})abc", shellQuote(argv0), shellQuote(argv0));
     } else {
         fmt::print("unknown generator for shell '{}'\n", gen);
         exit(1);
