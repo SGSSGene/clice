@@ -234,7 +234,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
             continue;
         }
 
-        [&]() {
+        auto handleToken = [&]() {
             // walk up the arguments, until one active argument has a child with fitting parameter
             for (size_t j{0}; j < activeBases.size(); ++j) {
                 auto const& base = activeBases[activeBases.size()-j-1];
@@ -308,7 +308,13 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
             } else {
                 throw std::runtime_error{std::string{"unexpected cli argument \""} + std::string{args[i]} + "\""};
             }
-        }();
+        };
+        try {
+            handleToken();
+        } catch (...) {
+            // during completion, an invalid earlier token must not hide the suggestions
+            if (!completion) throw;
+        }
     }
     if (completion) {
         exit(0);
