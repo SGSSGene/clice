@@ -169,7 +169,9 @@ The first returned line can be a hint that changes how the shell completes:
 
 - `" -f "` completes file names
 - `" -d "` completes directory names
-- `" -f .ext"` completes files with the extension `.ext`, plus the other returned candidates
+- `" -f .ext"` completes files with the extension `.ext`
+
+The other returned lines are offered as well, next to the files or directories.
 
 Without `.completion`, some values are completed automatically, for options and positional arguments alike:
 
