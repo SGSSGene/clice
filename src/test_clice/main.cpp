@@ -1135,9 +1135,12 @@ TEST_CASE("check help page details", "help") {
         auto help = clice::generateHelp();
         INFO(help);
         // ids replace the value type, in the synopsis and in the option list
+        // (the option list pads the names to a common width, so only the start of a line is checked)
         CHECK_THAT(help, Catch::Matchers::ContainsSubstring("[--jobs N]"));
-        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("--jobs N"));
-        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("FILE"));
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("\n  --jobs N "));
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("[FILE]"));
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("\nFILE "));
+        CHECK_THAT(help, !Catch::Matchers::ContainsSubstring("--jobs INT32"));
         // a command can take a value as well
         CHECK_THAT(help, Catch::Matchers::ContainsSubstring("level LVL"));
         CHECK_THAT(help, Catch::Matchers::ContainsSubstring("a command with a value (default: 3)"));
