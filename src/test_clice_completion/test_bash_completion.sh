@@ -61,7 +61,7 @@ expect_not_executed() {
 }
 
 complete_line './tool ' ./tool ''
-expect_reply "all root options" --color --input --mode --name add
+expect_reply "all root options" --color --input --mode --name add cat
 
 complete_line './tool ad' ./tool ad
 expect_reply "partial command" add
@@ -91,6 +91,15 @@ expect_reply "bool value" false true
 # after "--" every word is a value; option names must not be offered
 complete_line './tool -- ' ./tool -- ''
 expect_reply "after --"
+
+# a positional argument offers its completion, next to the option names
+# (compopt only works inside a real completion; its error is irrelevant here)
+touch notes.txt
+complete_line './tool cat ' ./tool cat '' 2>/dev/null
+expect_reply "positional path" --color --input --mode --name add cat notes.txt tool
+
+complete_line './tool cat -- ' ./tool cat -- '' 2>/dev/null
+expect_reply "positional path after --" notes.txt tool
 
 # compopt only works inside a real completion; its error is irrelevant here
 touch notes.txt

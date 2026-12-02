@@ -121,27 +121,32 @@ function clice_GetOpts ()
         CLICE_COMPLETION= "${ARGS[@]}"
     )"
 
+    # after a hint (" -d ", " -f " or " -f .ext") the remaining lines are plain
+    # completions, filtered by the prefix typed so far
+    local HINT
+    local -a CANDIDATES=()
+    for HINT in "${HINTS[@]:1}"; do
+        if [[ -n "${HINT}" && "${HINT}" == "${WORD_TO_COMPLETE}"* ]]; then
+            CANDIDATES+=("${HINT}")
+        fi
+    done
+
     if [ "${HINTS[0]}" == " -d " ]; then
         compopt -o filenames
+        COMPREPLY=("${CANDIDATES[@]}")
         local IFS=$'\n'
-        COMPREPLY=( $(compgen -d -- "${2}") )
+        COMPREPLY+=( $(compgen -d -- "${2}") )
     elif [ "${HINTS[0]}" == " -f " ]; then
         compopt -o filenames
+        COMPREPLY=("${CANDIDATES[@]}")
         local IFS=$'\n'
-        COMPREPLY=( $(compgen -f -- "${2}") )
+        COMPREPLY+=( $(compgen -f -- "${2}") )
     elif [[ "${HINTS[0]}" =~ " -f " ]]; then
         compopt -o filenames
         local -a parts=(${HINTS[0]})
         local EXT="${parts[1]}"
 
-        # the remaining lines are plain completions, filtered by the prefix typed so far
-        local HINT
-        COMPREPLY=()
-        for HINT in "${HINTS[@]:1}"; do
-            if [[ -n "${HINT}" && "${HINT}" == "${WORD_TO_COMPLETE}"* ]]; then
-                COMPREPLY+=("${HINT}")
-            fi
-        done
+        COMPREPLY=("${CANDIDATES[@]}")
 
         local IFS=$'\n'
         COMPREPLY+=( $(compgen -d -- "${2}") )
@@ -165,10 +170,13 @@ R"abc(clice_GetOpts () {
     completions=$(CLICE_COMPLETION= "${(@Q)words[@]:0:$CURRENT}")
     completions=(${(@f)completions})
 
-    if [ "${completions}" = " -d " ]; then
+    # after a hint (" -d ", " -f " or " -f .ext") the remaining lines are plain completions
+    if [ "${completions[1]}" = " -d " ]; then
         _files -/
-    elif [ "${completions}" = " -f " ]; then
+        compadd -- "${completions[@]:1}"
+    elif [ "${completions[1]}" = " -f " ]; then
         _files
+        compadd -- "${completions[@]:1}"
     elif [[ "${completions}" =~ " -f " ]]; then
         EXT="$(echo "${completions}" | cut -d ' ' -f 3)"
         _files -g "*${EXT}"

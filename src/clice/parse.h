@@ -39,6 +39,34 @@ inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBas
         }
         return;
     }
+    // the positional argument that would take the next word, searched in the
+    // same order as parse() does: children of the active arguments (innermost
+    // first), then the root arguments
+    auto nextPositional = [&]() -> ArgumentBase* {
+        auto isPositional = [](ArgumentBase* a) {
+            return a->args.empty() && a->type_index != std::type_index(typeid(std::nullptr_t)) && a->init;
+        };
+        for (auto iter = activeBases.rbegin(); iter != activeBases.rend(); ++iter) {
+            for (auto child : (*iter)->children) {
+                if (isPositional(child)) return child;
+            }
+        }
+        for (auto a : Register::getInstance().arguments) {
+            if (isPositional(a)) return a;
+        }
+        return nullptr;
+    }();
+    // its completion comes first, since the first line may be a hint like " -f "
+    if (nextPositional and (allTrailing || arg.empty() || arg[0] != '-')) {
+        if (nextPositional->completion) {
+            auto c = *nextPositional->completion;
+            fmt::print("{}{}", c, c.ends_with('\n') ? "" : "\n");
+        } else if (nextPositional->completion_fn) {
+            for (auto c : nextPositional->completion_fn()) {
+                fmt::print("{}\n", c);
+            }
+        }
+    }
     // after "--" only values are accepted, option names would not be recognized
     if (allTrailing) {
         return;

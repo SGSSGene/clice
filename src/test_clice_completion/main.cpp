@@ -31,6 +31,15 @@ auto cliName = clice::Argument {
     .desc  = "a name, without completion",
     .value = std::string{},
 };
+auto cliCat = clice::Argument {
+    .args = "cat",
+    .desc = "prints a file",
+};
+auto cliCatFile = clice::Argument {
+    .parent = &cliCat,
+    .desc   = "file to print",
+    .value  = std::filesystem::path{},
+};
 auto cliColor = clice::Argument {
     .args  = "--color",
     .desc  = "a bool value",
