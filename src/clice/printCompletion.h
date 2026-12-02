@@ -27,9 +27,12 @@ inline void printCompletion(std::string gen) {
     // resolved through /proc (only available on linux)
     if (gen != "bash" && gen != "zsh") {
         auto path = std::filesystem::path{fmt::format("/proc/{}/exe", gen)};
-        // keep gen unchanged if it is no pid, so errors show what the user gave
-        if (is_symlink(path)) {
-            gen = read_symlink(path).filename().string();
+        // keep gen unchanged if it is no pid (or the process can't be inspected,
+        // e.g. it belongs to another user), so errors show what the user gave
+        auto ec     = std::error_code{};
+        auto target = read_symlink(path, ec);
+        if (!ec) {
+            gen = target.filename().string();
         }
     }
     if (gen == std::string{"bash"}) {
