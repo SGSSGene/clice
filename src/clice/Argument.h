@@ -35,7 +35,7 @@ struct ArgumentBase {
     std::optional<std::string>              completion{};
     std::function<std::vector<std::string>()> completion_fn;
     std::vector<ArgumentBase*>              children;  // child parameters
-    bool                                    symlink{};  // a symlink for example to "slix-env" should actually call "slix env"
+    bool                                    symlink{};  // a symlink, for example to "slix-env", should actually call "slix env"
     std::type_index                         type_index;
 
     bool isInit = false;
@@ -43,7 +43,7 @@ struct ArgumentBase {
     std::function<void(std::string_view)>       fromString;
     std::function<std::optional<std::string>()> toString;
     std::function<void()> cb;
-    size_t                cb_priority;
+    size_t                cb_priority{100};
 
     ArgumentBase() = delete;
     ArgumentBase(ArgumentBase* parent, std::type_index idx);
@@ -58,6 +58,8 @@ struct ArgumentBase {
 
 struct Register {
     std::vector<ArgumentBase*> arguments;
+    std::unordered_set<ArgumentBase const*> constructed; // arguments that can accept children
+    std::vector<ArgumentBase*> pending;                  // children whose parent is not constructed yet
 
     static auto getInstance() -> Register& {
         static Register instance;
@@ -69,28 +71,55 @@ inline ArgumentBase::ArgumentBase(ArgumentBase* parent, std::type_index idx)
     : parent{parent}
     , type_index{idx}
 {
+    auto& reg = Register::getInstance();
     if (parent) {
-        parent->children.push_back(this);
+        // if the parent exists, add this argument to the parent's children
+        if (reg.constructed.contains(parent)) {
+            parent->children.push_back(this);
+        } else {
+            // if the parent is not constructed yet, add this argument to the pending list
+            reg.pending.push_back(this);
+        }
     } else {
-        // check this child does not exists yet
-        Register::getInstance().arguments.push_back(this);
+        reg.arguments.push_back(this);
+    }
+
+    // adopt children that were constructed before this argument
+    for (auto child : reg.pending) {
+        if (child->parent == this) {
+            children.push_back(child);
+        }
+    }
+    std::erase_if(reg.pending, [&](ArgumentBase* child) { return child->parent == this; });
+    reg.constructed.insert(this);
+    for (auto child : children) {
+        child->validateOrThrowInvariant();
     }
 }
 
 inline ArgumentBase::~ArgumentBase() {
+    auto& reg = Register::getInstance();
     if (parent) {
-        auto& children = parent->children;
-        children.erase(std::remove(children.begin(), children.end(), this), children.end());
+        if (reg.constructed.contains(parent)) {
+            auto& children = parent->children;
+            children.erase(std::remove(children.begin(), children.end(), this), children.end());
+        }
     } else {
-        auto& children = Register::getInstance().arguments;
+        auto& children = reg.arguments;
         children.erase(std::remove(children.begin(), children.end(), this), children.end());
     }
+    std::erase(reg.pending, this);
+    reg.constructed.erase(this);
     for (auto child : children) {
         child->parent = nullptr;
     }
 }
 
 inline void ArgumentBase::validateOrThrowInvariant() const {
+    // a child whose parent is not constructed yet is checked once the parent adopts it
+    if (parent && !Register::getInstance().constructed.contains(parent)) {
+        return;
+    }
     auto const& self = *this;
     auto checkAgainstOther = [&](ArgumentBase const* child) {
         if (&self == child) return;
@@ -139,6 +168,15 @@ constexpr bool HasPushBack = requires {
     { std::declval<S>().push_back(std::declval<typename S::value_type>()) };
 };
 
+// value of a mapping key, nullptr if the key is not part of the mapping
+template <typename T>
+auto findMapping(std::vector<std::pair<std::string, T>> const& mapping, std::string_view key) -> T const* {
+    for (auto const& [k, v] : mapping) {
+        if (k == key) return &v;
+    }
+    return nullptr;
+}
+
 template <typename T = std::nullptr_t, typename CBType = std::function<void()>, typename ...TParents>
 struct Argument {
     Argument<TParents...>*     parent{};
@@ -154,9 +192,11 @@ struct Argument {
     mutable std::any           anyType{}; // used if T is a callback (not for the user)
     std::function<std::vector<std::string>()> completion{};
     CBType                                            cb{[]{}};
-    size_t                                            cb_priority{100}; // lower priorities will be triggered before larger ones
-    std::optional<std::unordered_map<std::string, T>> mapping{};
-    std::unordered_set<std::string>                   tags{};  // known tags "required"
+    size_t                                            cb_priority{100}; // lower priorities are triggered before higher ones
+    // keys in declaration order; type_identity_t keeps T out of class template argument
+    // deduction, so .mapping = std::nullopt works and T is deduced from .value
+    std::optional<std::vector<std::pair<std::string, std::type_identity_t<T>>>> mapping{};
+    std::unordered_set<std::string>                   tags{};  // known tags: "required", "ignore-required", "short: <name>" (see README)
 
     operator bool() const {
         return isSet;
@@ -255,7 +295,7 @@ struct Argument {
                 } else if constexpr (std::is_arithmetic_v<T>) {
                     arg.fromString = [&](std::string_view s) {
                         if (desc.mapping) {
-                            if (!desc.mapping->contains(std::string{s})) {
+                            if (!findMapping(*desc.mapping, s)) {
                                 std::string validValues{};
                                 for (auto [key, value] : *desc.mapping) {
                                     validValues += key + ", ";
@@ -266,7 +306,7 @@ struct Argument {
                                 }
                                 throw std::runtime_error{"invalid value \"" + std::string{s} + "\". Valid values are: [ " + validValues + " ]"};
                             }
-                            desc.value = desc.mapping->at(std::string{s});
+                            desc.value = *findMapping(*desc.mapping, s);
                         } else {
                             if (desc.suffix) {
                                 if (!s.ends_with(desc.suffix.value())) {
@@ -285,7 +325,7 @@ struct Argument {
                                      || std::is_enum_v<T>) {
                     arg.fromString = [&](std::string_view s) {
                         if (desc.mapping) {
-                            if (!desc.mapping->contains(std::string{s})) {
+                            if (!findMapping(*desc.mapping, s)) {
                                 std::string validValues{};
                                 for (auto [key, value] : *desc.mapping) {
                                     validValues += key + ", ";
@@ -297,7 +337,7 @@ struct Argument {
                                 throw std::runtime_error{"invalid value \"" + std::string{s} + "\". Valid values are: [ " + validValues + " ]"};
                             }
 
-                            desc.value = desc.mapping->at(std::string{s});
+                            desc.value = *findMapping(*desc.mapping, s);
                         } else {
                             desc.value = parseFromString<T>(s);
                         }
@@ -328,6 +368,7 @@ struct Argument {
                     arg.fromString = [&](std::string_view s) {
                         using RT = std::invoke_result_t<T>;
                         desc.anyType = parseFromString<RT>(s);
+                        arg.fromString = nullptr;
                     };
                 } else {
                     []<bool type_available = false> {
@@ -348,6 +389,15 @@ struct Argument {
                 } else if constexpr (std::same_as<bool, T>) {
                     if (desc.mapping) return reverseMapping(desc.value);
                     return desc.value?"true":"false";
+                } else if constexpr (std::same_as<char, T>) {
+                    if (desc.mapping) return reverseMapping(desc.value);
+                    return std::string(1, desc.value);
+                } else if constexpr (std::floating_point<T>) {
+                    if (desc.mapping) return reverseMapping(desc.value);
+                    // shortest representation that reads back as the same value (to_string would always use 6 decimals)
+                    char buf[64];
+                    auto res = std::to_chars(buf, buf + sizeof(buf), desc.value);
+                    return std::string{buf, res.ptr};
                 } else if constexpr (std::is_arithmetic_v<T>) {
                     if (desc.mapping) return reverseMapping(desc.value);
                     return std::to_string(desc.value);

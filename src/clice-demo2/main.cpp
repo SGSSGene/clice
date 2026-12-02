@@ -19,8 +19,8 @@ int main(int argc, char** argv) {
         .args            = {argc, argv},
         .desc            = "demonstration of clice::parse function",
         .allowDashCombi  = true, // default false, -a -b -> -ab
-        .helpOpt         = true, // default false, registers a --help option and generates help page
-        .catchExceptions = true, // default false, catches exceptions and prints them to the command line and exists with code 1
+        .helpOpt         = true, // default false, registers a --help option and generates the help page
+        .catchExceptions = true, // default false, catches exceptions and prints them to the command line and exits with code 1
         .run = [&]() {
             std::cout << "verbose: " << cliVerbose << "\n";
             std::cout << "nbr: " << *cliNbr << "\n";

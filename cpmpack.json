@@ -61,12 +61,20 @@
         "clice::clice",
         "Catch2::Catch2WithMain"
       ]
+    },
+    {
+      "if": "CLICE_BUILD_TEST",
+      "name": "test_clice_completion",
+      "type": "executable",
+      "dependencies": [
+        "clice::clice"
+      ]
     }
   ],
   "packages": [
     {
       "name": "fmt",
-      "version": "12.2.0",
+      "version": "12.2.1",
       "github_repository": "fmtlib/fmt",
       "git_tag": "{VERSION}",
       "options": [

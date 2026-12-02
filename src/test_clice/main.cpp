@@ -9,7 +9,7 @@
 #include <string>
 
 template <typename T>
-concept dereferencable = requires(T t) {
+concept dereferenceable = requires(T t) {
     { *t };
 };
 
@@ -56,7 +56,7 @@ TEST_CASE("check clice::Argument", "argument") {
             CHECK(cliOpt1);
         }
 
-        static_assert(!dereferencable<decltype(cliOpt1)>, "check that cliOpt1 can not be dereferenced");
+        static_assert(!dereferenceable<decltype(cliOpt1)>, "check that cliOpt1 can not be dereferenced");
     }
 
     SECTION("test single value option - int") {
@@ -65,14 +65,14 @@ TEST_CASE("check clice::Argument", "argument") {
 
         SECTION("no parse: no option set") {
             CHECK(!cliOpt1);
-            CHECK(*cliOpt1 == 7); // should have default value
+            CHECK(*cliOpt1 == 7); // should have the default value
         }
 
         SECTION("parse: but no --opt1 option set") {
             auto args = std::vector<std::string_view>{"app"};
             clice::parse(args);
             CHECK(!cliOpt1);
-            CHECK(*cliOpt1 == 7); // should have default value
+            CHECK(*cliOpt1 == 7); // should have the default value
         }
 
         SECTION("parse with --opt1 option") {
@@ -82,7 +82,7 @@ TEST_CASE("check clice::Argument", "argument") {
             CHECK(*cliOpt1 == 12);
         }
 
-        static_assert(dereferencable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
+        static_assert(dereferenceable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
     }
     SECTION("test single value option - int -- negative number") {
         auto cliOpt1 = clice::Argument{ .args   = "--opt1",
@@ -90,14 +90,14 @@ TEST_CASE("check clice::Argument", "argument") {
 
         SECTION("no parse: no option set") {
             CHECK(!cliOpt1);
-            CHECK(*cliOpt1 == 7); // should have default value
+            CHECK(*cliOpt1 == 7); // should have the default value
         }
 
         SECTION("parse: but no --opt1 option set") {
             auto args = std::vector<std::string_view>{"app"};
             clice::parse(args);
             CHECK(!cliOpt1);
-            CHECK(*cliOpt1 == 7); // should have default value
+            CHECK(*cliOpt1 == 7); // should have the default value
         }
 
         SECTION("parse with --opt1 option") {
@@ -107,7 +107,7 @@ TEST_CASE("check clice::Argument", "argument") {
             CHECK(*cliOpt1 == -12);
         }
 
-        static_assert(dereferencable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
+        static_assert(dereferenceable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
     }
 
     SECTION("test single value option - std::string") {
@@ -116,14 +116,14 @@ TEST_CASE("check clice::Argument", "argument") {
 
         SECTION("no parse: no option set") {
             CHECK(!cliOpt1);
-            CHECK(*cliOpt1 == "foo"); // should have default value
+            CHECK(*cliOpt1 == "foo"); // should have the default value
         }
 
         SECTION("parse: but no --opt1 option set") {
             auto args = std::vector<std::string_view>{"app"};
             clice::parse(args);
             CHECK(!cliOpt1);
-            CHECK(*cliOpt1 == "foo"); // should have default value
+            CHECK(*cliOpt1 == "foo"); // should have the default value
         }
 
         SECTION("parse with --opt1 option") {
@@ -133,7 +133,7 @@ TEST_CASE("check clice::Argument", "argument") {
             CHECK(*cliOpt1 == "bar");
         }
 
-        static_assert(dereferencable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
+        static_assert(dereferenceable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
     }
 
     SECTION("test multi value option - int") {
@@ -187,14 +187,14 @@ TEST_CASE("check clice::Argument", "argument") {
 
         SECTION("no parse: no option set") {
             CHECK(!cliOpt1);
-            CHECK(*cliOpt1 == 7); // should have default value
+            CHECK(*cliOpt1 == 7); // should have the default value
         }
 
         SECTION("parse: but no --opt1 option set") {
             auto args = std::vector<std::string_view>{"app"};
             clice::parse(args);
             CHECK(!cliOpt1);
-            CHECK(*cliOpt1 == 7); // should have default value
+            CHECK(*cliOpt1 == 7); // should have the default value
         }
 
         SECTION("parse with --opt1 option") {
@@ -204,24 +204,24 @@ TEST_CASE("check clice::Argument", "argument") {
             CHECK(*cliOpt1 == 12);
         }
 
-        static_assert(dereferencable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
+        static_assert(dereferenceable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
     }
 
-    SECTION("test position argument - but it takes also an environment variable") {
+    SECTION("test position argument - but it also takes an environment variable") {
         auto cliOpt1 = clice::Argument{ .env   = {"MY_ENV"},
                                         .value = int{7},
         };
 
         SECTION("no parse: no option set") {
             CHECK(!cliOpt1);
-            CHECK(*cliOpt1 == 7); // should have default value
+            CHECK(*cliOpt1 == 7); // should have the default value
         }
 
         SECTION("parse: but no --opt1 option set") {
             auto args = std::vector<std::string_view>{"app"};
             clice::parse(args);
             CHECK(!cliOpt1);
-            CHECK(*cliOpt1 == 7); // should have default value
+            CHECK(*cliOpt1 == 7); // should have the default value
         }
 
         SECTION("parse with --opt1 option") {
@@ -231,7 +231,7 @@ TEST_CASE("check clice::Argument", "argument") {
             CHECK(*cliOpt1 == 12);
         }
 
-        static_assert(dereferencable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
+        static_assert(dereferenceable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
     }
 
     SECTION("flag set via environment variable") {
@@ -374,6 +374,26 @@ TEST_CASE("check clice::Argument", "argument") {
         CHECK(cliB);
     }
 
+    SECTION("splitting arguments - an option with a value must be last") {
+        auto cliA = clice::Argument{ .args = "-a", .value = std::string{} };
+        auto cliB = clice::Argument{ .args = "-b" };
+
+        SECTION("last, takes the next word") {
+            auto args = std::vector<std::string_view>{"app", "-ba", "x"};
+            clice::parse(args, /*.allowDashCombi=*/true);
+            CHECK(cliA);
+            CHECK(*cliA == "x");
+            CHECK(cliB);
+        }
+        SECTION("not last, is not split") {
+            auto args = std::vector<std::string_view>{"app", "-ab"};
+            CHECK_THROWS_WITH(clice::parse(args, /*.allowDashCombi=*/true),
+                              "unexpected cli argument \"-ab\"");
+            CHECK(*cliA == "");
+            CHECK(!cliB);
+        }
+    }
+
     SECTION("splitting arguments - single dash option is not split") {
         auto cliA      = clice::Argument{ .args = "-a" };
         auto cliOption = clice::Argument{ .args = "-option" };
@@ -436,7 +456,7 @@ TEST_CASE("check clice::Argument", "argument") {
         }
     }
 
-    SECTION("arguments with magnitude suffix - floats") {
+    SECTION("arguments with magnitude suffix - floats with unit suffix") {
         auto cliOpt1 = clice::Argument{ .args   = "--time",
                                         .value  = std::vector<double>{},
                                         .suffix = "s"
@@ -629,4 +649,272 @@ TEST_CASE("check clice::Argument", "argument") {
         CHECK(cliOptLoad);
     }
 
+}
+
+TEST_CASE("check clice regressions", "regression") {
+    SECTION("lazy value (.value is a callable) given on the command line") {
+        auto cliAuto = clice::Argument{ .args  = "--auto",
+                                        .value = []() { return int{1}; },
+        };
+        auto cliFlag = clice::Argument{ .args = "--flag" };
+
+        SECTION("not given, falls back to callable") {
+            auto args = std::vector<std::string_view>{"app"};
+            clice::parse(args);
+            CHECK(!cliAuto);
+            CHECK(*cliAuto == 1);
+        }
+        SECTION("given with value") {
+            auto args = std::vector<std::string_view>{"app", "--auto", "5"};
+            clice::parse(args);
+            CHECK(cliAuto);
+            CHECK(*cliAuto == 5);
+        }
+        SECTION("given with value, followed by another option") {
+            auto args = std::vector<std::string_view>{"app", "--auto", "5", "--flag"};
+            clice::parse(args);
+            CHECK(*cliAuto == 5);
+            CHECK(cliFlag);
+        }
+        SECTION("given without value") {
+            auto args = std::vector<std::string_view>{"app", "--auto"};
+            CHECK_THROWS_WITH(clice::parse(args), Catch::Matchers::ContainsSubstring("is missing a value"));
+        }
+    }
+
+    SECTION("child environment variable is ignored if parent is not given") {
+        auto cbRan     = false;
+        auto cliParent = clice::Argument{ .args = "cmd" };
+        auto cliChild  = clice::Argument{ .parent = &cliParent,
+                                          .args   = "--n",
+                                          .env    = {"CLICE_TEST_N"},
+                                          .value  = int{1},
+                                          .cb     = [&](int) { cbRan = true; },
+        };
+        auto env = ScopedEnv{"CLICE_TEST_N", "5"};
+
+        SECTION("parent not given") {
+            auto args = std::vector<std::string_view>{"app"};
+            clice::parse(args);
+            CHECK(!cliParent);
+            CHECK(!cliChild);
+            CHECK(*cliChild == 1);
+            CHECK(!cbRan);
+        }
+        SECTION("parent given") {
+            auto args = std::vector<std::string_view>{"app", "cmd"};
+            clice::parse(args);
+            CHECK(cliParent);
+            CHECK(cliChild);
+            CHECK(*cliChild == 5);
+            CHECK(cbRan);
+        }
+        SECTION("parent and child given, command line wins") {
+            auto args = std::vector<std::string_view>{"app", "cmd", "--n", "7"};
+            clice::parse(args);
+            CHECK(*cliChild == 7);
+        }
+    }
+
+    SECTION("command line overwrites environment variable for list values") {
+        auto cliList = clice::Argument{ .args  = "--xs",
+                                        .env   = {"CLICE_TEST_XS"},
+                                        .value = std::vector<int>{},
+        };
+        auto env = ScopedEnv{"CLICE_TEST_XS", "1"};
+
+        SECTION("only env") {
+            auto args = std::vector<std::string_view>{"app"};
+            clice::parse(args);
+            CHECK(*cliList == std::vector<int>{1});
+        }
+        SECTION("env and command line") {
+            auto args = std::vector<std::string_view>{"app", "--xs", "2", "3"};
+            clice::parse(args);
+            CHECK(*cliList == std::vector<int>{2, 3});
+        }
+    }
+
+    SECTION("help page lists environment variables of children") {
+        auto cliParent = clice::Argument{ .args = "cmd" };
+        auto cliChild  = clice::Argument{ .parent = &cliParent,
+                                          .args   = "--child",
+                                          .env    = {"CLICE_TEST_CHILD_ENV"},
+                                          .value  = int{1},
+        };
+        auto cliGrandChild = clice::Argument{ .parent = &cliChild,
+                                              .args   = "--grandchild",
+                                              .env    = {"CLICE_TEST_GRANDCHILD_ENV"},
+                                              .value  = int{1},
+        };
+        auto help = clice::generateHelp();
+        auto envSection = help.substr(help.find("Environment Variables:"));
+        CHECK_THAT(envSection, Catch::Matchers::ContainsSubstring("CLICE_TEST_CHILD_ENV"));
+        CHECK_THAT(envSection, Catch::Matchers::ContainsSubstring("CLICE_TEST_GRANDCHILD_ENV"));
+    }
+
+    SECTION("help page shows char default as character") {
+        auto cliSep = clice::Argument{ .args  = "--sep",
+                                       .value = 'a',
+        };
+        auto help = clice::generateHelp();
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("(default: a)"));
+        CHECK_THAT(help, !Catch::Matchers::ContainsSubstring("(default: 97)"));
+    }
+
+    SECTION("missing value message names the option") {
+        auto cliOut = clice::Argument{ .args  = "--out",
+                                       .value = std::string{},
+        };
+        auto cliIn  = clice::Argument{ .args  = "--in",
+                                       .id    = "FILE",
+                                       .value = std::string{},
+        };
+        SECTION("without id") {
+            auto args = std::vector<std::string_view>{"app", "--out"};
+            CHECK_THROWS_WITH(clice::parse(args), "option \"--out\" is missing a value");
+        }
+        SECTION("with id") {
+            auto args = std::vector<std::string_view>{"app", "--in"};
+            CHECK_THROWS_WITH(clice::parse(args), "option \"FILE\" \"--in\" is missing a value");
+        }
+    }
+
+    SECTION("required argument messages name the argument") {
+        auto args = std::vector<std::string_view>{"app"};
+        SECTION("named option without id") {
+            auto cliFile = clice::Argument{ .args  = "--file",
+                                            .value = std::string{},
+                                            .tags  = {"required"},
+            };
+            CHECK_THROWS_WITH(clice::parse(args), "option \"--file\" is a required parameter");
+        }
+        SECTION("positional argument without id") {
+            auto cliInput = clice::Argument{ .value = std::string{},
+                                             .tags  = {"required"},
+            };
+            CHECK_THROWS_WITH(clice::parse(args), "option STRING is a required parameter");
+        }
+        SECTION("positional child of a command") {
+            auto cliCmd   = clice::Argument{ .args = "cmd" };
+            auto cliInput = clice::Argument{ .parent = &cliCmd,
+                                             .value  = std::string{},
+                                             .tags   = {"required"},
+            };
+            auto cmdArgs = std::vector<std::string_view>{"app", "cmd"};
+            CHECK_THROWS_WITH(clice::parse(cmdArgs), "option STRING is required (enforced by \"cmd\")");
+        }
+    }
+
+    SECTION("empty argv is parsed as a program without a name") {
+        auto cliFlag = clice::Argument{ .args = "--flag" };
+        CHECK_NOTHROW(clice::parse(0, nullptr));
+        CHECK(clice::argv0.empty());
+        CHECK(!cliFlag);
+    }
+
+    SECTION("help page lists mapping keys in declaration order") {
+        auto cliMode = clice::Argument{ .args    = "--mode",
+                                        .value   = int{0},
+                                        .mapping = {{{"zeta", 0}, {"alpha", 1}, {"mid", 2}}},
+        };
+        auto help = clice::generateHelp();
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("[zeta|alpha|mid]"));
+    }
+
+    SECTION("help page shows small floating-point defaults exactly") {
+        auto cliEps = clice::Argument{ .args  = "--eps",
+                                       .value = 1e-9,
+        };
+        auto help = clice::generateHelp();
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("(default: 1e-09)"));
+    }
+
+    SECTION("help page indents positional arguments under their command") {
+        auto cliRun  = clice::Argument{ .args = "run" };
+        auto cliPos  = clice::Argument{ .parent = &cliRun,
+                                        .value  = std::string{},
+        };
+        auto cliDeep = clice::Argument{ .parent = &cliPos,
+                                        .args   = "--deep",
+        };
+        auto help = clice::generateHelp();
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("\n  STRING "));
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("\n    --deep "));
+    }
+
+    SECTION("invalid value from an environment variable names the variable") {
+        auto cliN = clice::Argument{ .args  = "--n",
+                                     .env   = {"CLICE_TEST_N"},
+                                     .value = int{0},
+        };
+        auto env  = ScopedEnv{"CLICE_TEST_N", "abc"};
+        auto args = std::vector<std::string_view>{"app"};
+        CHECK_THROWS_WITH(clice::parse(args), "environment variable CLICE_TEST_N: not a valid integer \"abc\"");
+    }
+
+    SECTION("multi-value option stops at a known command") {
+        auto cliInts  = clice::Argument{ .args  = "--ints",
+                                         .value = std::vector<int>{},
+        };
+        auto cliNames = clice::Argument{ .args  = "--names",
+                                         .value = std::vector<std::string>{},
+        };
+        auto cliAdd   = clice::Argument{ .args = "add" };
+        SECTION("command after the values") {
+            auto args = std::vector<std::string_view>{"app", "--ints", "1", "2", "add"};
+            clice::parse(args);
+            CHECK(*cliInts == std::vector<int>{1, 2});
+            CHECK(cliAdd);
+        }
+        SECTION("-- passes a command name as a value") {
+            auto args = std::vector<std::string_view>{"app", "--names", "--", "add"};
+            clice::parse(args);
+            CHECK(*cliNames == std::vector<std::string>{"add"});
+            CHECK(!cliAdd);
+        }
+    }
+
+    SECTION("-- turns option and command names into values") {
+        auto cliN   = clice::Argument{ .args = "--n", .value = 0 };
+        auto cliCmd = clice::Argument{ .args = "cmd" };
+        auto cliReq = clice::Argument{ .parent = &cliCmd, .args = "--req", .value = std::string{} };
+        auto cliPos = clice::Argument{ .value = std::string{} };
+
+        SECTION("option name") {
+            auto args = std::vector<std::string_view>{"app", "--", "--n"};
+            clice::parse(args);
+            CHECK(!cliN);
+            CHECK(*cliPos == "--n");
+        }
+        SECTION("command name") {
+            auto args = std::vector<std::string_view>{"app", "--", "cmd"};
+            clice::parse(args);
+            CHECK(!cliCmd);
+            CHECK(*cliPos == "cmd");
+        }
+        SECTION("child option name") {
+            auto args = std::vector<std::string_view>{"app", "cmd", "--req", "x", "--", "--req"};
+            clice::parse(args);
+            CHECK(*cliReq == "x");
+            CHECK(*cliPos == "--req");
+        }
+        SECTION("value of a waiting option") {
+            auto args = std::vector<std::string_view>{"app", "--n", "--", "-5"};
+            clice::parse(args);
+            CHECK(*cliN == -5);
+            CHECK(!cliPos);
+        }
+    }
+
+    SECTION("mapping can be set to std::nullopt") {
+        // compiling this checks that class template argument deduction accepts std::nullopt
+        auto cliMode = clice::Argument{ .args    = "--mode",
+                                        .value   = int{0},
+                                        .mapping = std::nullopt,
+        };
+        auto args = std::vector<std::string_view>{"app", "--mode", "5"};
+        clice::parse(args);
+        CHECK(*cliMode == 5);
+    }
 }

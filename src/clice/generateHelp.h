@@ -20,7 +20,7 @@ inline auto typeToString(ArgumentBase const& arg) -> std::string {
         }
     }
     if (arg.type_index == std::type_index(typeid(std::nullptr_t))) {
-        //!Nothing to do, this is a flag and doesn't take any parameters
+        //!Nothing to do: this is a flag and doesn't take any parameters
         return "";
     } else if (arg.mapping) {
         return fmt::format("[{}]", fmt::join(*arg.mapping, "|"));
@@ -96,11 +96,11 @@ inline auto generatePartialSynopsis(ArgumentBase const& arg) -> std::string {
         ret += " " + arg.id;
     }
 
-    // remove spaaces at the beginning
+    // remove spaces at the beginning
     while (!ret.empty() && ret.front() == ' ') {
         ret.erase(ret.begin());
     }
-    // suround parameter with [...] if it is an optional type
+    // surround the parameter with [...] if it is optional
     if (!arg.tags.contains("required")) {
         ret = "[" + ret + "]";
     }
@@ -126,7 +126,7 @@ inline auto generateSplitSynopsis() -> std::tuple<size_t, std::string> {
         }
     }
     if (ret.size() > 0) {
-        ret = fmt::format("{} {}\n", argv0, ret);
+        ret = fmt::format("{}{}\n", argv0, ret);
         ct += 1;
     }
     // find all required parts
@@ -166,7 +166,7 @@ inline auto generateHelp() -> std::string {
 
     auto f = std::function<void(std::vector<clice::ArgumentBase*>, std::string)>{};
 
-    // Find longest word (for correct indentation)
+    // Find the longest word (for correct indentation)
     size_t longestWord{};
     f = [&](auto const& args, std::string ind) {
         for (auto arg : args) {
@@ -215,8 +215,8 @@ inline auto generateHelp() -> std::string {
                 return fmt::format("(default: {})", *defaultValue);
             }();
 
-            ret = ret + fmt::format("{:<{}} - {} {}\n", typeAsString, longestWord, arg->desc, tagstr);
-            f(arg->children, ind);
+            ret = ret + fmt::format("{:<{}} - {} {}\n", ind + typeAsString, longestWord, arg->desc, tagstr);
+            f(arg->children, ind + "  ");
         }
 
         for (auto arg : args) {
@@ -270,9 +270,7 @@ inline auto generateHelp() -> std::string {
                 if (arg->env.size()) {
                     bases.push_back(arg);
                 }
-                for (auto child : arg->children) {
-                    visitAllArguments(child->children);
-                }
+                visitAllArguments(arg->children);
             }
         };
         visitAllArguments(Register::getInstance().arguments);
