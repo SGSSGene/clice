@@ -374,6 +374,26 @@ TEST_CASE("check clice::Argument", "argument") {
         CHECK(cliB);
     }
 
+    SECTION("splitting arguments - an option with a value must be last") {
+        auto cliA = clice::Argument{ .args = "-a", .value = std::string{} };
+        auto cliB = clice::Argument{ .args = "-b" };
+
+        SECTION("last, takes the next word") {
+            auto args = std::vector<std::string_view>{"app", "-ba", "x"};
+            clice::parse(args, /*.allowDashCombi=*/true);
+            CHECK(cliA);
+            CHECK(*cliA == "x");
+            CHECK(cliB);
+        }
+        SECTION("not last, is not split") {
+            auto args = std::vector<std::string_view>{"app", "-ab"};
+            CHECK_THROWS_WITH(clice::parse(args, /*.allowDashCombi=*/true),
+                              "unexpected cli argument \"-ab\"");
+            CHECK(*cliA == "");
+            CHECK(!cliB);
+        }
+    }
+
     SECTION("splitting arguments - single dash option is not split") {
         auto cliA      = clice::Argument{ .args = "-a" };
         auto cliOption = clice::Argument{ .args = "-option" };

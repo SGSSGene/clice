@@ -106,12 +106,16 @@ inline void parseSingleDash(std::span<std::string_view> _args, std::vector<std::
 
             // check for each argument whether any option would take it
             auto foundArgs = std::set<std::string>{};
+            auto valueArgs = std::set<std::string>{}; // found arguments that take a value
             auto visitAllArguments = std::function<void(std::vector<ArgumentBase*> const&)>{};
             visitAllArguments = [&](auto const& args) {
                 for (auto arg : args) {
                     for (auto const& e : arg->args) {
                         if (splitArgs.contains(e)) {
                             foundArgs.insert(e);
+                            if (arg->type_index != std::type_index(typeid(std::nullptr_t))) {
+                                valueArgs.insert(e);
+                            }
                         }
                     }
                     visitAllArguments(arg->children);
@@ -122,8 +126,16 @@ inline void parseSingleDash(std::span<std::string_view> _args, std::vector<std::
             // Only split if all arguments have been found, otherwise pass the
             // argument through unchanged (e.g. negative numbers like "-15",
             // single dash options like "-option" or unknown arguments that
-            // should be reported by parse())
-            if (foundArgs.size() == splitArgs.size()) {
+            // should be reported by parse()).
+            // An argument that takes a value may only be the last one, otherwise
+            // it would take the next split argument as its value.
+            auto valueBeforeLast = false;
+            for (size_t j{1}; j+1 < view.size(); ++j) {
+                if (valueArgs.contains(std::string{"-"} + view[j])) {
+                    valueBeforeLast = true;
+                }
+            }
+            if (foundArgs.size() == splitArgs.size() && !valueBeforeLast) {
                 for (size_t j{1}; j < view.size(); ++j) {
                     argview.emplace_back(singleDashArg(view[j]));
                 }
