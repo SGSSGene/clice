@@ -1314,24 +1314,29 @@ TEST_CASE("check CWL generation", "cwl") {
     SECTION("whole tool") {
         auto info = clice::generateCWL({});
         auto const& params = info.params;
+        // a missing node fails the test instead of dereferencing a nullptr
+        auto nodeNamed = [&](std::string_view name) -> tdl::Node const& {
+            INFO("node \"" << name << "\"");
+            auto node = findNode(params, name);
+            REQUIRE(node);
+            return *node;
+        };
 
-        REQUIRE(findNode(params, "count"));
-        CHECK(findNode(params, "count")->description == "a count");
-        CHECK(std::holds_alternative<tdl::IntValue>(findNode(params, "count")->value));
-        CHECK(std::holds_alternative<tdl::BoolValue>(findNode(params, "verbose")->value));
-        CHECK(std::holds_alternative<tdl::DoubleValue>(findNode(params, "ratio")->value));
-        CHECK(std::holds_alternative<tdl::StringValue>(findNode(params, "name")->value));
-        CHECK(std::holds_alternative<tdl::IntValueList>(findNode(params, "ids")->value));
-        CHECK(std::holds_alternative<tdl::DoubleValueList>(findNode(params, "ratios")->value));
-        CHECK(std::holds_alternative<tdl::StringValueList>(findNode(params, "names")->value));
-        CHECK(std::holds_alternative<tdl::StringValue>(findNode(params, "mode")->value));
+        CHECK(nodeNamed("count").description == "a count");
+        CHECK(std::holds_alternative<tdl::IntValue>(nodeNamed("count").value));
+        CHECK(std::holds_alternative<tdl::BoolValue>(nodeNamed("verbose").value));
+        CHECK(std::holds_alternative<tdl::DoubleValue>(nodeNamed("ratio").value));
+        CHECK(std::holds_alternative<tdl::StringValue>(nodeNamed("name").value));
+        CHECK(std::holds_alternative<tdl::IntValueList>(nodeNamed("ids").value));
+        CHECK(std::holds_alternative<tdl::DoubleValueList>(nodeNamed("ratios").value));
+        CHECK(std::holds_alternative<tdl::StringValueList>(nodeNamed("names").value));
+        CHECK(std::holds_alternative<tdl::StringValue>(nodeNamed("mode").value));
         CHECK(findNode(params, "tool-help"));
         CHECK(!findNode(params, "help"));
         CHECK(!findNode(params, "big"));
         CHECK(findNode(params, "x")); // a single dash is removed as well
 
-        REQUIRE(findNode(params, "cmd"));
-        auto const& children = std::get<tdl::Node::Children>(findNode(params, "cmd")->value);
+        auto const& children = std::get<tdl::Node::Children>(nodeNamed("cmd").value);
         CHECK(findNode(children, "strict"));
 
         auto mapping = std::ranges::find_if(info.cliMapping, [](auto const& m) { return m.referenceName == "count"; });
