@@ -97,10 +97,10 @@ expect_not_executed() {
 
 # the tool prints all candidates, filtering by prefix is done by zsh's compadd
 complete_words ./tool ''
-expect_offered "all root options" --color --input --mode --name --tags add cat
+expect_offered "all root options" --color --input --mode --name --tags add cat enable
 
 complete_words ./tool add --s
-expect_offered "child option" --color --input --mode --name --strict --tags -s add cat
+expect_offered "child option" --color --input --mode --name --strict --tags -s add cat enable
 
 complete_words ./tool --mode ''
 expect_offered "mapping values" fast slow
@@ -127,23 +127,27 @@ expect_offered "after --"
 
 # a positional argument offers its completion, next to the option names
 complete_words ./tool cat ''
-expect_offered "positional path" --color --input --mode --name --tags "_files " add cat
+expect_offered "positional path" --color --input --mode --name --tags "_files " add cat enable
 
 complete_words ./tool cat -- ''
 expect_offered "positional path after --" "_files "
 
+# a positional bool offers its values, next to the option names
+complete_words ./tool enable ''
+expect_offered "positional bool" --color --input --mode --name --tags add cat enable false true
+
 # an open multi-value option takes the word before a positional argument does
 complete_words ./tool --tags a cat ''
-expect_offered "open multi-value option before a positional" --color --input --mode --name --tags add cat
+expect_offered "open multi-value option before a positional" --color --input --mode --name --tags add cat enable
 
 complete_words ./tool '"add"' ''
-expect_offered "double quoted word" --color --input --mode --name --strict --tags -s add cat
+expect_offered "double quoted word" --color --input --mode --name --strict --tags -s add cat enable
 
 complete_words ./tool "'add'" ''
-expect_offered "single quoted word" --color --input --mode --name --strict --tags -s add cat
+expect_offered "single quoted word" --color --input --mode --name --strict --tags -s add cat enable
 
 complete_words ./tool 'a\dd' ''
-expect_offered "backslash escaped word" --color --input --mode --name --strict --tags -s add cat
+expect_offered "backslash escaped word" --color --input --mode --name --strict --tags -s add cat enable
 
 expect_not_executed "command substitution \$(...)" ./tool '$(touch pwned)' ''
 expect_not_executed "command substitution \$(...) in double quotes" ./tool '"$(touch pwned)"' ''

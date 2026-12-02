@@ -40,6 +40,15 @@ auto cliCatFile = clice::Argument {
     .desc   = "file to print",
     .value  = std::filesystem::path{},
 };
+auto cliEnable = clice::Argument {
+    .args = "enable",
+    .desc = "switches something on or off",
+};
+auto cliEnableValue = clice::Argument {
+    .parent = &cliEnable,
+    .desc   = "on or off",
+    .value  = false,
+};
 auto cliTags = clice::Argument {
     .args  = "--tags",
     .desc  = "a list of values",

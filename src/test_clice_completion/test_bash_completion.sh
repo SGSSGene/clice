@@ -61,7 +61,7 @@ expect_not_executed() {
 }
 
 complete_line './tool ' ./tool ''
-expect_reply "all root options" --color --input --mode --name --tags add cat
+expect_reply "all root options" --color --input --mode --name --tags add cat enable
 
 complete_line './tool ad' ./tool ad
 expect_reply "partial command" add
@@ -96,14 +96,18 @@ expect_reply "after --"
 # (compopt only works inside a real completion; its error is irrelevant here)
 touch notes.txt
 complete_line './tool cat ' ./tool cat '' 2>/dev/null
-expect_reply "positional path" --color --input --mode --name --tags add cat notes.txt tool
+expect_reply "positional path" --color --input --mode --name --tags add cat enable notes.txt tool
 
 complete_line './tool cat -- ' ./tool cat -- '' 2>/dev/null
 expect_reply "positional path after --" notes.txt tool
 
+# a positional bool offers its values, next to the option names
+complete_line './tool enable ' ./tool enable ''
+expect_reply "positional bool" --color --input --mode --name --tags add cat enable false true
+
 # an open multi-value option takes the word before a positional argument does
 complete_line './tool --tags a cat ' ./tool --tags a cat ''
-expect_reply "open multi-value option before a positional" --color --input --mode --name --tags add cat
+expect_reply "open multi-value option before a positional" --color --input --mode --name --tags add cat enable
 
 # compopt only works inside a real completion; its error is irrelevant here
 touch notes.txt

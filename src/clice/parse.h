@@ -75,6 +75,8 @@ inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBas
             for (auto c : taker->completion_fn()) {
                 fmt::print("{}\n", c);
             }
+        } else if (taker->type_index == std::type_index(typeid(bool))) {
+            fmt::print("false\ntrue\n");
         }
     }
     // after "--" only values are accepted, option names would not be recognized
