@@ -77,7 +77,7 @@ inline ArgumentBase::ArgumentBase(ArgumentBase* parent, std::type_index idx)
         if (reg.constructed.contains(parent)) {
             parent->children.push_back(this);
         } else {
-            // if parent is not constructed yet, ad ditself to a pending list.
+            // if parent is not constructed yet, add itself to a pending list.
             reg.pending.push_back(this);
         }
     } else {

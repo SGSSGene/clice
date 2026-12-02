@@ -64,7 +64,7 @@ inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBas
 void parse(int argc, char const* const* argv, bool allowDashCombi = false, std::vector<std::string_view>* unprocessedParameters = nullptr);
 void parse(std::span<std::string_view> args, bool allowDashCombi = false, std::vector<std::string_view>* unprocessedParameters = nullptr);
 
-// A fixed/static list of all -a...-z -A....-Z and all other variants -\0 -\n -@ etc.
+// A fixed/static list of all -a...-z -A...-Z and all other variants -\0 -\n -@ etc.
 // This can be used to return a single dash variable;
 // Returns a view onto a static "-c" string. The view stays valid for the
 // lifetime of the program, so it can safely end up in unprocessedParameters.

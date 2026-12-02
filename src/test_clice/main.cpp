@@ -9,7 +9,7 @@
 #include <string>
 
 template <typename T>
-concept dereferencable = requires(T t) {
+concept dereferenceable = requires(T t) {
     { *t };
 };
 
@@ -56,7 +56,7 @@ TEST_CASE("check clice::Argument", "argument") {
             CHECK(cliOpt1);
         }
 
-        static_assert(!dereferencable<decltype(cliOpt1)>, "check that cliOpt1 can not be dereferenced");
+        static_assert(!dereferenceable<decltype(cliOpt1)>, "check that cliOpt1 can not be dereferenced");
     }
 
     SECTION("test single value option - int") {
@@ -82,7 +82,7 @@ TEST_CASE("check clice::Argument", "argument") {
             CHECK(*cliOpt1 == 12);
         }
 
-        static_assert(dereferencable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
+        static_assert(dereferenceable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
     }
     SECTION("test single value option - int -- negative number") {
         auto cliOpt1 = clice::Argument{ .args   = "--opt1",
@@ -107,7 +107,7 @@ TEST_CASE("check clice::Argument", "argument") {
             CHECK(*cliOpt1 == -12);
         }
 
-        static_assert(dereferencable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
+        static_assert(dereferenceable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
     }
 
     SECTION("test single value option - std::string") {
@@ -133,7 +133,7 @@ TEST_CASE("check clice::Argument", "argument") {
             CHECK(*cliOpt1 == "bar");
         }
 
-        static_assert(dereferencable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
+        static_assert(dereferenceable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
     }
 
     SECTION("test multi value option - int") {
@@ -204,7 +204,7 @@ TEST_CASE("check clice::Argument", "argument") {
             CHECK(*cliOpt1 == 12);
         }
 
-        static_assert(dereferencable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
+        static_assert(dereferenceable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
     }
 
     SECTION("test position argument - but it also takes an environment variable") {
@@ -231,7 +231,7 @@ TEST_CASE("check clice::Argument", "argument") {
             CHECK(*cliOpt1 == 12);
         }
 
-        static_assert(dereferencable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
+        static_assert(dereferenceable<decltype(cliOpt1)>, "check that cliOpt1 can be dereferenced");
     }
 
     SECTION("flag set via environment variable") {
