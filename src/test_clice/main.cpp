@@ -1110,6 +1110,21 @@ TEST_CASE("check help page details", "help") {
         CHECK(typeOf(clice::Argument{ .args = "--ins", .value = std::vector<std::string>{}, .tags = {"short: FILE"} }) == "[FILE]...");
     }
 
+    SECTION("required commands are part of every subcommand line") {
+        auto cliRun  = clice::Argument{ .args = "run", .tags = {"required"} };
+        auto cliStop = clice::Argument{ .args = "stop" };
+        auto cliFile = clice::Argument{ .value = std::string{} };
+        clice::argv0 = "app";
+
+        auto help = clice::generateHelp();
+        INFO(help);
+        // the line without a command, then the commands
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("Subcommand usage:\napp run ["));
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("\napp run stop\n"));
+        auto subcommands = help.substr(help.find("Subcommand usage:"));
+        CHECK_THAT(subcommands, !Catch::Matchers::ContainsSubstring("\napp ["));
+    }
+
     SECTION("ids, positional environment variables and required commands") {
         auto cliRun   = clice::Argument{ .args = "run", .desc = "runs it", .tags = {"required"} };
         auto cliJobs  = clice::Argument{ .parent = &cliRun, .args = "--jobs", .id = "N", .desc = "number of jobs", .value = int{1} };

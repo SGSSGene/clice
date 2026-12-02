@@ -125,10 +125,6 @@ inline auto generateSplitSynopsis() -> std::tuple<size_t, std::string> {
             ret += " " + generatePartialSynopsis(*arg);
         }
     }
-    if (ret.size() > 0) {
-        ret = fmt::format("{}{}\n", argv0, ret);
-        ct += 1;
-    }
     // find all required parts
     auto requiredPart = std::string{};
     for (auto arg : bases) {
@@ -136,6 +132,11 @@ inline auto generateSplitSynopsis() -> std::tuple<size_t, std::string> {
         if (s.size() > 0 && s[0] != '[') {
             requiredPart = fmt::format("{}{} ", requiredPart, s);
         }
+    }
+    // required commands are part of every line, also of the one without a command
+    if (ret.size() > 0) {
+        ret = fmt::format("{} {}{}\n", argv0, requiredPart, ret.substr(1));
+        ct += 1;
     }
 
     for (auto arg : bases) {
