@@ -538,7 +538,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
 
 struct Parse {
     std::tuple<int, char const* const*> args;
-    std::string desc;            // description of the tool
+    std::string desc{};          // description of the tool
     bool allowDashCombi{false};  // allows combining "-a -b" into "-ab"
     bool helpOpt{false};         // automatically registers a --help option
     bool catchExceptions{false}; // catches exceptions and prints them
