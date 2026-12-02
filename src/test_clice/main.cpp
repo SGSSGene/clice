@@ -875,6 +875,38 @@ TEST_CASE("check clice regressions", "regression") {
         }
     }
 
+    SECTION("-- turns option and command names into values") {
+        auto cliN   = clice::Argument{ .args = "--n", .value = 0 };
+        auto cliCmd = clice::Argument{ .args = "cmd" };
+        auto cliReq = clice::Argument{ .parent = &cliCmd, .args = "--req", .value = std::string{} };
+        auto cliPos = clice::Argument{ .value = std::string{} };
+
+        SECTION("option name") {
+            auto args = std::vector<std::string_view>{"app", "--", "--n"};
+            clice::parse(args);
+            CHECK(!cliN);
+            CHECK(*cliPos == "--n");
+        }
+        SECTION("command name") {
+            auto args = std::vector<std::string_view>{"app", "--", "cmd"};
+            clice::parse(args);
+            CHECK(!cliCmd);
+            CHECK(*cliPos == "cmd");
+        }
+        SECTION("child option name") {
+            auto args = std::vector<std::string_view>{"app", "cmd", "--req", "x", "--", "--req"};
+            clice::parse(args);
+            CHECK(*cliReq == "x");
+            CHECK(*cliPos == "--req");
+        }
+        SECTION("value of a waiting option") {
+            auto args = std::vector<std::string_view>{"app", "--n", "--", "-5"};
+            clice::parse(args);
+            CHECK(*cliN == -5);
+            CHECK(!cliPos);
+        }
+    }
+
     SECTION("mapping can be set to std::nullopt") {
         // compiling this checks that class template argument deduction accepts std::nullopt
         auto cliMode = clice::Argument{ .args    = "--mode",

@@ -121,6 +121,10 @@ expect_offered "dash value of an option without completion"
 complete_words ./tool --color ''
 expect_offered "bool value" false true
 
+# after "--" every word is a value; option names must not be offered
+complete_words ./tool -- ''
+expect_offered "after --"
+
 complete_words ./tool '"add"' ''
 expect_offered "double quoted word" --color --input --mode --name --strict -s add
 

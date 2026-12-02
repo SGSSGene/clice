@@ -88,6 +88,10 @@ expect_reply "dash value of an option without completion"
 complete_line './tool --color ' ./tool --color ''
 expect_reply "bool value" false true
 
+# after "--" every word is a value; option names must not be offered
+complete_line './tool -- ' ./tool -- ''
+expect_reply "after --"
+
 # compopt only works inside a real completion; its error is irrelevant here
 touch notes.txt
 complete_line './tool --input ' ./tool --input '' 2>/dev/null

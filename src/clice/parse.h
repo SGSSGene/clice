@@ -19,7 +19,7 @@
 
 namespace clice {
 
-inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBases, std::string_view arg) {
+inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBases, std::string_view arg, bool allTrailing = false) {
     // single completion
     if (activeBases.size() and activeBases.back()->fromString and activeBases.back()->completion and (arg.empty() || arg[0] != '-')) {
         fmt::print("{}", *activeBases.back()->completion);
@@ -37,6 +37,10 @@ inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBas
         if (activeBases.back()->type_index == std::type_index(typeid(bool))) {
             fmt::print("false\ntrue\n");
         }
+        return;
+    }
+    // after "--" only values are accepted, option names would not be recognized
+    if (allTrailing) {
         return;
     }
 
@@ -257,7 +261,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
     for (size_t i{1}; i < args.size(); ++i) {
         // suggest the next possible tokens
         if (completion and i+1 == args.size()) {
-            makeCompletionSuggestion(activeBases, std::string_view{args[i]});
+            makeCompletionSuggestion(activeBases, std::string_view{args[i]}, allTrailing);
             continue;
         }
         // A "--" marker indicates that all args[i] from now on are interpreted as values
@@ -276,13 +280,14 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
                     base->fromString(args[i]);
                     return;
                 }
-                if (auto arg = findActiveArg(args[i], base); arg) {
+                // after "--" names are values, never options or commands
+                if (auto arg = allTrailing ? nullptr : findActiveArg(args[i], base); arg) {
                     arg->init();
                     activeBases.push_back(arg);
                     return;
                 }
             }
-            auto arg = findRootArg(args[i]);
+            auto arg = allTrailing ? nullptr : findRootArg(args[i]);
             if (arg) {
                 arg->init();
                 activeBases.push_back(arg);
