@@ -126,7 +126,7 @@ inline auto generateSplitSynopsis() -> std::tuple<size_t, std::string> {
         }
     }
     if (ret.size() > 0) {
-        ret = fmt::format("{} {}\n", argv0, ret);
+        ret = fmt::format("{}{}\n", argv0, ret);
         ct += 1;
     }
     // find all required parts
