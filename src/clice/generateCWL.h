@@ -142,7 +142,19 @@ inline auto generateCWL(std::vector<std::string> subtool) -> tdl::ToolInfo {
                 node.value = tdl::StringValueList{};
 
             } else {
-                std::cerr << "don't know how to convert " + arg->id + " from clice to CWL\n";
+                // name the argument by its id and/or its names (most have no id)
+                auto name = arg->id;
+                if (!arg->args.empty()) {
+                    auto names = std::string{};
+                    for (auto const& a : arg->args) {
+                        names += (names.empty() ? "" : ", ") + a;
+                    }
+                    name += (name.empty() ? "" : " ") + ("\"" + names + "\"");
+                }
+                if (name.empty()) {
+                    name = "a positional argument";
+                }
+                std::cerr << "don't know how to convert " + name + " from clice to CWL\n";
                 continue;
             }
 
