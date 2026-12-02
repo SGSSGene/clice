@@ -36,7 +36,7 @@ eval "$(CLICE_GENERATE_COMPLETION=$$ ./tool)"
 
 FAILED=0
 
-# the command can be typed as "tool", "./tool" or with a path, all of them must
+# the command can be typed as "tool", "./tool" or with a path; all of them must
 # be matched by the pattern the completion is registered for
 for CMD in tool ./tool "${WORKDIR}/tool" /usr/bin/tool; do
     if [[ "${CMD}" == ${~COMPDEF_PATTERN} ]]; then
@@ -111,7 +111,7 @@ expect_offered "mapping values with prefix" fast slow
 complete_words ./tool --input ''
 expect_offered "file hint with plain candidates" "_files -g *.txt" bar foo
 
-# a single-value option takes the next word, option names must not be offered
+# a single-value option takes the next word; option names must not be offered
 complete_words ./tool --name ''
 expect_offered "value of an option without completion"
 

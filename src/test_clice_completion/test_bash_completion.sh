@@ -78,7 +78,7 @@ expect_reply "mapping values" fast slow
 complete_line './tool --mode s' ./tool --mode s
 expect_reply "partial mapping value" slow
 
-# a single-value option takes the next word, option names must not be offered
+# a single-value option takes the next word; option names must not be offered
 complete_line './tool --name ' ./tool --name ''
 expect_reply "value of an option without completion"
 
@@ -88,7 +88,7 @@ expect_reply "dash value of an option without completion"
 complete_line './tool --color ' ./tool --color ''
 expect_reply "bool value" false true
 
-# compopt only works inside a real completion, its error is irrelevant here
+# compopt only works inside a real completion; its error is irrelevant here
 touch notes.txt
 complete_line './tool --input ' ./tool --input '' 2>/dev/null
 expect_reply "file hint with plain candidates" bar foo notes.txt

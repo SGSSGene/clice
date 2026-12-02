@@ -120,7 +120,7 @@ auto parseFromString(std::string_view _str) -> T {
         // Format: [+-][0x|0b]digits[suffix], digits may be separated by '
         // Numbers are decimal by default (leading zeros do not mean octal).
 
-        // remove potential ' separator
+        // remove potential ' separators
         str.erase(std::remove(str.begin(), str.end(), '\''), str.end());
 
         auto outOfRange = [&]() {
@@ -155,7 +155,7 @@ auto parseFromString(std::string_view _str) -> T {
             throw outOfRange();
         }
 
-        // if we didn't parse everything check if it has some known suffix
+        // if we didn't parse everything, check whether the rest is a known suffix
         if (ptr != end) {
             auto factor = parseSuffix<uint64_t>(std::string_view{ptr, end});
             if (!factor) {
@@ -190,7 +190,7 @@ auto parseFromString(std::string_view _str) -> T {
                      std::conditional_t<std::is_signed_v<char>, int8_t, uint8_t>>;
         return static_cast<T>(parseFromString<IntT>(_str));
     } else if constexpr (std::floating_point<T>) {
-        // remove potential ' separator
+        // remove potential ' separators
         str.erase(std::remove(str.begin(), str.end(), '\''), str.end());
 
         // Find the end of the numeric part: [+-]digits[.digits][(e|E)[+-]digits]

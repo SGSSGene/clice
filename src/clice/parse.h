@@ -31,7 +31,7 @@ inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBas
         }
         return;
     }
-    // a single-value option takes the next word whatever it is, suggesting
+    // a single-value option takes the next word, whatever it is; suggesting
     // option names would only turn them into its value
     if (activeBases.size() and activeBases.back()->fromString and !activeBases.back()->tags.contains("multi")) {
         if (activeBases.back()->type_index == std::type_index(typeid(bool))) {
@@ -64,8 +64,8 @@ inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBas
 void parse(int argc, char const* const* argv, bool allowDashCombi = false, std::vector<std::string_view>* unprocessedParameters = nullptr);
 void parse(std::span<std::string_view> args, bool allowDashCombi = false, std::vector<std::string_view>* unprocessedParameters = nullptr);
 
-// A fixed/static list of all -a...-z -A...-Z and all other variants -\0 -\n -@ etc.
-// This can be used to return a single dash variable;
+// A fixed/static list of all -a...-z, -A...-Z and all other variants (-\0, -\n, -@, etc.).
+// It is used to return a single-dash argument.
 // Returns a view onto a static "-c" string. The view stays valid for the
 // lifetime of the program, so it can safely end up in unprocessedParameters.
 inline auto singleDashArg(char c) -> std::string_view {
@@ -104,7 +104,7 @@ inline void parseSingleDash(std::span<std::string_view> _args, std::vector<std::
                 splitArgs.insert(std::string{"-"} + view[j]);
             }
 
-            // check each argument, if any option could/would take it
+            // check for each argument whether any option would take it
             auto foundArgs = std::set<std::string>{};
             auto visitAllArguments = std::function<void(std::vector<ArgumentBase*> const&)>{};
             visitAllArguments = [&](auto const& args) {
@@ -208,7 +208,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
     }
 
     // parse args (argc/argv)
-    auto activeBases = std::vector<ArgumentBase*>{}; // current commands whose sub arguments are of interest;
+    auto activeBases = std::vector<ArgumentBase*>{}; // current commands whose sub-arguments are of interest
 
     auto completion = std::getenv("CLICE_COMPLETION") != nullptr;
 
@@ -243,19 +243,19 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
 
     bool allTrailing = false;
     for (size_t i{1}; i < args.size(); ++i) {
-        // make suggestion about next possible tokens
+        // suggest the next possible tokens
         if (completion and i+1 == args.size()) {
             makeCompletionSuggestion(activeBases, std::string_view{args[i]});
             continue;
         }
-        // A marking "--" indicates that all args[i] from now on are interpreted as values
+        // A "--" marker indicates that all args[i] from now on are interpreted as values
         if (args[i] == "--" and !allTrailing) {
             allTrailing = true;
             continue;
         }
 
         auto handleToken = [&]() {
-            // walk up the arguments, until one active argument has a child with fitting parameter
+            // walk up the active arguments until one has a child with a fitting parameter
             for (size_t j{0}; j < activeBases.size(); ++j) {
                 auto const& base = activeBases[activeBases.size()-j-1];
                 if (((!args[i].starts_with("-") or allTrailing or !base->tags.contains("multi")) and base->fromString)
@@ -277,7 +277,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
                 return;
             }
             // check if a CLI option without arguments exists
-            // first walk up active arguments
+            // first walk up the active arguments
             for (size_t j{0}; j < activeBases.size(); ++j) {
                 auto const& base = activeBases[activeBases.size()-j-1];
                 for (auto arg : base->children) {
@@ -291,7 +291,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
                 }
             }
 
-            // second check root arguments
+            // then check the root arguments
             for (auto arg : Register::getInstance().arguments) {
                 if (arg->args.empty() && !isFlag(*arg)) {
                     if (arg->init) {
@@ -343,7 +343,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
     };
 
     // apply environment variables after the command line, so that
-    // - arguments given on the command line are not touched (CLI overwrites env)
+    // - arguments given on the command line are not touched (CLI overrides env)
     // - children are only considered if their parent was given (CLI or env)
     {
         auto applyEnv = [&](ArgumentBase& arg) {
@@ -391,7 +391,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
         visitAllArguments(Register::getInstance().arguments);
     }
 
-    // create list of all triggers according to priority
+    // create a list of all triggers, ordered by priority
     auto triggers = std::map<size_t, std::vector<std::tuple<clice::ArgumentBase*, std::function<void()>>>>{};
     auto f = std::function<void(std::vector<clice::ArgumentBase*>)>{};
     f = [&](auto const& args) {
@@ -437,7 +437,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
         }
     }
 
-    // an argument counts as given, if it was given on the command line or via environment variable
+    // an argument counts as given if it was given on the command line or via environment variable
     auto isGiven = [&](ArgumentBase const* arg) {
         return isGivenOnCli(arg) || setByEnv.contains(arg);
     };
@@ -459,7 +459,7 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
         }
     }
 
-    // check if all top level arguments got parameters
+    // check if all top-level arguments got parameters
     for (auto base : Register::getInstance().arguments) {
         if (base->tags.contains("required")) {
             if (!isGiven(base)) {
@@ -482,8 +482,8 @@ inline void parse(std::span<std::string_view> args, bool allowDashCombi, std::ve
 struct Parse {
     std::tuple<int, char const* const*> args;
     std::string desc;            // description of the tool
-    bool allowDashCombi{false};  // allows to combine "-a -b" into "-ab"
-    bool helpOpt{false};         // automatically registers --help option
+    bool allowDashCombi{false};  // allows combining "-a -b" into "-ab"
+    bool helpOpt{false};         // automatically registers a --help option
     bool catchExceptions{false}; // catches exceptions and prints them
     std::function<void()> run{}; // function to run
     std::vector<std::string_view>* unprocessedParameters{};

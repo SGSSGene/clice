@@ -35,7 +35,7 @@ struct ArgumentBase {
     std::optional<std::string>              completion{};
     std::function<std::vector<std::string>()> completion_fn;
     std::vector<ArgumentBase*>              children;  // child parameters
-    bool                                    symlink{};  // a symlink for example to "slix-env" should actually call "slix env"
+    bool                                    symlink{};  // a symlink, for example to "slix-env", should actually call "slix env"
     std::type_index                         type_index;
 
     bool isInit = false;
@@ -73,11 +73,11 @@ inline ArgumentBase::ArgumentBase(ArgumentBase* parent, std::type_index idx)
 {
     auto& reg = Register::getInstance();
     if (parent) {
-        // if parent exists, add itself to parent list
+        // if the parent exists, add this argument to the parent's children
         if (reg.constructed.contains(parent)) {
             parent->children.push_back(this);
         } else {
-            // if parent is not constructed yet, add itself to a pending list.
+            // if the parent is not constructed yet, add this argument to the pending list
             reg.pending.push_back(this);
         }
     } else {
@@ -192,7 +192,7 @@ struct Argument {
     mutable std::any           anyType{}; // used if T is a callback (not for the user)
     std::function<std::vector<std::string>()> completion{};
     CBType                                            cb{[]{}};
-    size_t                                            cb_priority{100}; // lower priorities will be triggered before larger ones
+    size_t                                            cb_priority{100}; // lower priorities are triggered before higher ones
     // keys in declaration order; type_identity_t keeps T out of class template argument
     // deduction, so .mapping = std::nullopt works and T is deduced from .value
     std::optional<std::vector<std::pair<std::string, std::type_identity_t<T>>>> mapping{};

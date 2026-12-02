@@ -47,7 +47,7 @@ auto my_complete() -> std::vector<std::string>;
 void onAvailable();
 
 auto cliOpt = clice::Argument {
-    .parent      = &otherOption,          // A pointer to a parent object, if given, this option is only evaluated if the parent option was set before
+    .parent      = &otherOption,          // A pointer to a parent object; if given, this option is only evaluated if the parent option was set before
     .args        = {"-o", "--option"},    // A list of arguments by which this option can be triggered on the command line
     .env         = {"MY_ENV"},            // A list of environment variables that are used (if values are given via environment and CLI, the CLI argument overrides the env)
     .id          = "file_nbr",            // For help page (and similar), a name for the value given
@@ -122,13 +122,13 @@ Many argument parsers distinguish between several types of arguments. The most c
 - A command is an argument that has no leading dashes `add`
 
 In clice, these are all `clice::Argument`.
-To have something like a flag or a command use an argument without value:
+To create a flag or a command, use an argument without a value:
 ```c++
 auto cliAdd    = clice::Argument{ .args = {"add"}};
 auto cliStrict = clice::Argument{ .args = {"--strict"}};
 ```
 
-For arguments that take extra parameters `.value` determines what type of values it accepts and what its default value
+For arguments that take extra parameters, `.value` determines what type of values it accepts and what its default value
 is if none is provided.
 
 ```c++
@@ -182,7 +182,7 @@ If multiple `.cb` options are available, one might want some to run before other
 The `.cb_priority` is a size_t defaulted to 100. The lower the value, the earlier it is executed.
 
 #### `.mapping` - mapping arguments to values
-Under some circumstances, for example using enums, a user wants to map string values into the value domain.
+Under some circumstances, for example when using enums, a user wants to map string values into the value domain.
 ```c++
 auto cliLogLevel = clice::Argument {
     .args    = {"-l", "--log_level"},
@@ -265,7 +265,7 @@ int main(int argc, char** argv) {
         .args = {argc, argv},
         .desc = "Tool that does amazing things",
         .allowDashCombi  = true, // default false, -a -b -> -ab
-        .helpOpt         = true, // default false, registers a --help option and generates help page
+        .helpOpt         = true, // default false, registers a --help option and generates the help page
         .catchExceptions = true, // default false, catches exceptions and prints them to the command line and exits with code 1
         .run = [&]() {
             std::cout << "verbose: " << cliVerbose << "\n";
@@ -278,10 +278,10 @@ int main(int argc, char** argv) {
 
 ## Bash/Zsh completion
 Just run `eval "$(CLICE_GENERATE_COMPLETION=$$ ./clice-demo)"` and enjoy
-tab-completion when running `./clice-demo` programs.
+tab-completion when running `./clice-demo`.
 
 With `$$`, clice detects the shell through `/proc`, which only exists on Linux.
-On other systems name the shell instead, e.g. `eval "$(CLICE_GENERATE_COMPLETION=zsh ./clice-demo)"` (or `bash`).
+On other systems, name the shell instead, e.g. `eval "$(CLICE_GENERATE_COMPLETION=zsh ./clice-demo)"` (or `bash`).
 
 ## Other projects
 

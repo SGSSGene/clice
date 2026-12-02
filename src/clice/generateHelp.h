@@ -20,7 +20,7 @@ inline auto typeToString(ArgumentBase const& arg) -> std::string {
         }
     }
     if (arg.type_index == std::type_index(typeid(std::nullptr_t))) {
-        //!Nothing to do, this is a flag and doesn't take any parameters
+        //!Nothing to do: this is a flag and doesn't take any parameters
         return "";
     } else if (arg.mapping) {
         return fmt::format("[{}]", fmt::join(*arg.mapping, "|"));
@@ -100,7 +100,7 @@ inline auto generatePartialSynopsis(ArgumentBase const& arg) -> std::string {
     while (!ret.empty() && ret.front() == ' ') {
         ret.erase(ret.begin());
     }
-    // surround parameter with [...] if it is an optional type
+    // surround the parameter with [...] if it is optional
     if (!arg.tags.contains("required")) {
         ret = "[" + ret + "]";
     }
@@ -166,7 +166,7 @@ inline auto generateHelp() -> std::string {
 
     auto f = std::function<void(std::vector<clice::ArgumentBase*>, std::string)>{};
 
-    // Find longest word (for correct indentation)
+    // Find the longest word (for correct indentation)
     size_t longestWord{};
     f = [&](auto const& args, std::string ind) {
         for (auto arg : args) {
