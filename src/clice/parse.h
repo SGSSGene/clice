@@ -56,13 +56,23 @@ inline void makeCompletionSuggestion(std::vector<ArgumentBase*> const& activeBas
         }
         return nullptr;
     }();
+    // but an open multi-value option takes the word before any positional
+    // argument does (named, or after "--"; see handleToken() in parse())
+    auto openMulti = [&]() -> ArgumentBase* {
+        for (auto iter = activeBases.rbegin(); iter != activeBases.rend(); ++iter) {
+            auto a = *iter;
+            if (a->fromString && a->tags.contains("multi") && (!a->args.empty() || allTrailing)) return a;
+        }
+        return nullptr;
+    }();
+    auto taker = openMulti ? openMulti : nextPositional;
     // its completion comes first, since the first line may be a hint like " -f "
-    if (nextPositional and (allTrailing || arg.empty() || arg[0] != '-')) {
-        if (nextPositional->completion) {
-            auto c = *nextPositional->completion;
+    if (taker and (allTrailing || arg.empty() || arg[0] != '-')) {
+        if (taker->completion) {
+            auto c = *taker->completion;
             fmt::print("{}{}", c, c.ends_with('\n') ? "" : "\n");
-        } else if (nextPositional->completion_fn) {
-            for (auto c : nextPositional->completion_fn()) {
+        } else if (taker->completion_fn) {
+            for (auto c : taker->completion_fn()) {
                 fmt::print("{}\n", c);
             }
         }

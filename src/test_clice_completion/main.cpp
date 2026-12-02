@@ -40,6 +40,11 @@ auto cliCatFile = clice::Argument {
     .desc   = "file to print",
     .value  = std::filesystem::path{},
 };
+auto cliTags = clice::Argument {
+    .args  = "--tags",
+    .desc  = "a list of values",
+    .value = std::vector<std::string>{},
+};
 auto cliColor = clice::Argument {
     .args  = "--color",
     .desc  = "a bool value",

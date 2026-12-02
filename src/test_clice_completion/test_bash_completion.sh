@@ -61,7 +61,7 @@ expect_not_executed() {
 }
 
 complete_line './tool ' ./tool ''
-expect_reply "all root options" --color --input --mode --name add cat
+expect_reply "all root options" --color --input --mode --name --tags add cat
 
 complete_line './tool ad' ./tool ad
 expect_reply "partial command" add
@@ -70,7 +70,7 @@ complete_line './tool add --s' ./tool add --s
 expect_reply "child option" --strict
 
 complete_line './tool add -' ./tool add -
-expect_reply "every name of an option" --color --input --mode --name --strict -s
+expect_reply "every name of an option" --color --input --mode --name --strict --tags -s
 
 complete_line './tool --mode ' ./tool --mode ''
 expect_reply "mapping values" fast slow
@@ -96,10 +96,14 @@ expect_reply "after --"
 # (compopt only works inside a real completion; its error is irrelevant here)
 touch notes.txt
 complete_line './tool cat ' ./tool cat '' 2>/dev/null
-expect_reply "positional path" --color --input --mode --name add cat notes.txt tool
+expect_reply "positional path" --color --input --mode --name --tags add cat notes.txt tool
 
 complete_line './tool cat -- ' ./tool cat -- '' 2>/dev/null
 expect_reply "positional path after --" notes.txt tool
+
+# an open multi-value option takes the word before a positional argument does
+complete_line './tool --tags a cat ' ./tool --tags a cat ''
+expect_reply "open multi-value option before a positional" --color --input --mode --name --tags add cat
 
 # compopt only works inside a real completion; its error is irrelevant here
 touch notes.txt
