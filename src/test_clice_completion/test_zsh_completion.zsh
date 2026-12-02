@@ -127,18 +127,25 @@ expect_offered "after --"
 
 # a positional argument offers its completion, next to the option names
 complete_words ./tool cat ''
-expect_offered "positional path" --color --input --mode --name --tags "_files " add cat enable
+expect_offered "positional path" --also --color --input --mode --name --tags "_files " add cat enable
 
 complete_words ./tool cat -- ''
 expect_offered "positional path after --" "_files "
 
 # a positional bool offers its values, next to the option names
 complete_words ./tool enable ''
-expect_offered "positional bool" --color --input --mode --name --tags add cat enable false true
+expect_offered "positional bool" --color --input --mode --name --tags --values add cat enable false true
+
+# lists complete like their elements
+complete_words ./tool cat --also ''
+expect_offered "list of paths" "_files "
+
+complete_words ./tool enable --values ''
+expect_offered "list of bools" false true
 
 # an open multi-value option takes the word before a positional argument does
 complete_words ./tool --tags a cat ''
-expect_offered "open multi-value option before a positional" --color --input --mode --name --tags add cat enable
+expect_offered "open multi-value option before a positional" --also --color --input --mode --name --tags add cat enable
 
 complete_words ./tool '"add"' ''
 expect_offered "double quoted word" --color --input --mode --name --strict --tags -s add cat enable
