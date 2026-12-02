@@ -27,10 +27,10 @@ inline void printCompletion(std::string gen) {
     // resolved through /proc (only available on linux)
     if (gen != "bash" && gen != "zsh") {
         auto path = std::filesystem::path{fmt::format("/proc/{}/exe", gen)};
+        // keep gen unchanged if it is no pid, so errors show what the user gave
         if (is_symlink(path)) {
-            path = read_symlink(path);
+            gen = read_symlink(path).filename().string();
         }
-        gen = path.filename().string();
     }
     if (gen == std::string{"bash"}) {
         fmt::print("{}\ncomplete -F clice_GetOpts {} {}",
