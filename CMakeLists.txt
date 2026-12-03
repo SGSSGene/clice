@@ -21,6 +21,11 @@ CPMAddPackage("gh:SGSSGene/cpmpack@1.1.4")
 loadCPMPack("${CMAKE_CURRENT_SOURCE_DIR}/cpmpack.json")
 enable_testing()
 
+# Catch2 only exists when the tests are built (not when clice is used by another project)
+if (CLICE_BUILD_TEST AND TARGET Catch2)
+    target_compile_features(Catch2 PRIVATE cxx_std_20)
+endif ()
+
 # the bash/zsh completion scripts detect the shell via /proc/<pid>/exe, which only exists on linux
 if (CLICE_BUILD_TEST AND CMAKE_SYSTEM_NAME STREQUAL "Linux")
     find_program(CLICE_BASH_PROGRAM bash)
