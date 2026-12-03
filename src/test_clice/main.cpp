@@ -1125,6 +1125,17 @@ TEST_CASE("check help page details", "help") {
         CHECK_THAT(subcommands, !Catch::Matchers::ContainsSubstring("\napp ["));
     }
 
+    SECTION("required options and positional arguments are part of every subcommand line") {
+        auto cliN    = clice::Argument{ .args = "--n", .value = int{0}, .tags = {"required"} };
+        auto cliCmd  = clice::Argument{ .args = "cmd" };
+        auto cliFile = clice::Argument{ .id = "FILE", .value = std::string{}, .tags = {"required"} };
+        clice::argv0 = "app";
+
+        auto help = clice::generateHelp();
+        INFO(help);
+        CHECK_THAT(help, Catch::Matchers::ContainsSubstring("\napp cmd --n INT32 FILE\n"));
+    }
+
     SECTION("ids, positional environment variables and required commands") {
         auto cliRun   = clice::Argument{ .args = "run", .desc = "runs it", .tags = {"required"} };
         auto cliJobs  = clice::Argument{ .parent = &cliRun, .args = "--jobs", .id = "N", .desc = "number of jobs", .value = int{1} };
