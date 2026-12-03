@@ -1312,8 +1312,8 @@ TEST_CASE("check CWL generation", "cwl") {
     auto cliNames   = clice::Argument{ .args = "--names", .value = std::vector<std::string>{} };
     auto cliMode    = clice::Argument{ .args = "--mode", .value = int{0}, .mapping = {{{"fast", 0}}} };
     auto cliHelp    = clice::Argument{ .args = "--help" };
-    auto cliBig     = clice::Argument{ .args = "--big", .value = 0LL }; // not convertible, skipped
-    auto cliBigPos  = clice::Argument{ .value = 0LL };                   // not convertible, skipped
+    auto cliBig     = clice::Argument{ .args = "--big", .value = char{} }; // not convertible (on every platform), skipped
+    auto cliBigPos  = clice::Argument{ .value = char{} };                   // not convertible, skipped
     auto cliX       = clice::Argument{ .args = "-x" };
     auto cliCmd     = clice::Argument{ .args = "cmd", .desc = "a command" };
     auto cliStrict  = clice::Argument{ .parent = &cliCmd, .args = "--strict" };
