@@ -118,16 +118,18 @@ inline auto generateSplitSynopsis() -> std::tuple<size_t, std::string> {
     auto ret = std::string{};
     auto bases = std::vector<ArgumentBase const*>{};
     size_t ct{};
+    // required arguments that are not commands, the command lines need them as well
+    auto requiredOther = std::string{};
     for (auto const& arg : Register::getInstance().arguments) {
         if (!arg->args.empty() and arg->args[0][0] != '-') {
             bases.emplace_back(arg);
         } else {
-            ret += " " + generatePartialSynopsis(*arg);
+            auto s = generatePartialSynopsis(*arg);
+            ret += " " + s;
+            if (s.size() > 0 && s[0] != '[') {
+                requiredOther += " " + s;
+            }
         }
-    }
-    if (ret.size() > 0) {
-        ret = fmt::format("{}{}\n", argv0, ret);
-        ct += 1;
     }
     // find all required parts
     auto requiredPart = std::string{};
@@ -137,15 +139,20 @@ inline auto generateSplitSynopsis() -> std::tuple<size_t, std::string> {
             requiredPart = fmt::format("{}{} ", requiredPart, s);
         }
     }
+    // required commands are part of every line, also of the one without a command
+    if (ret.size() > 0) {
+        ret = fmt::format("{} {}{}\n", argv0, requiredPart, ret.substr(1));
+        ct += 1;
+    }
 
     for (auto arg : bases) {
         auto s = generatePartialSynopsis(*arg);
         if (s.size() > 1 && s[0] == '[') {
             s.pop_back();
             s.erase(s.begin());
-            ret = fmt::format("{}{} {}{}\n", ret, argv0, requiredPart, s);
+            ret = fmt::format("{}{} {}{}{}\n", ret, argv0, requiredPart, s, requiredOther);
         } else {
-            ret = fmt::format("{}{} {}\n", ret, argv0, s);
+            ret = fmt::format("{}{} {}{}\n", ret, argv0, s, requiredOther);
         }
         ct += 1;
     }

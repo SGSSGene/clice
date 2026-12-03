@@ -169,9 +169,15 @@ The first returned line can be a hint that changes how the shell completes:
 
 - `" -f "` completes file names
 - `" -d "` completes directory names
-- `" -f .ext"` completes files with the extension `.ext`, plus the other returned candidates
+- `" -f .ext"` completes files with the extension `.ext`
 
-Options and positional arguments of type `std::filesystem::path` complete file names automatically, and those with a `.mapping` complete their keys.
+The other returned lines are offered as well, next to the files or directories.
+
+Without `.completion`, some values are completed automatically, for options and positional arguments alike:
+
+- `std::filesystem::path` (or a list of them) completes file names
+- `bool` (or a list of them) completes `false` and `true`
+- arguments with a `.mapping` complete its keys
 
 #### `.cb` - callback on argument present
 This function is called at the end of the parsing step.

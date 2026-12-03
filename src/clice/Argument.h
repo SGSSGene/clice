@@ -252,6 +252,15 @@ struct Argument {
                         str += key + "\n";
                     }
                     arg.completion = str;
+                } else {
+                    // lists complete like their elements
+                    if constexpr (HasPushBack<T>) {
+                        if constexpr (std::same_as<typename T::value_type, std::filesystem::path>) {
+                            arg.completion = " -f ";
+                        } else if constexpr (std::same_as<typename T::value_type, bool>) {
+                            arg.completion = "false\ntrue\n";
+                        }
+                    }
                 }
             }
             if (desc.mapping) {
