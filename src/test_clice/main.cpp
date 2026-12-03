@@ -922,12 +922,19 @@ TEST_CASE("check clice regressions", "regression") {
 namespace {
 // a child declared before its parent: the child is constructed first and must
 // be adopted once the parent exists
+// (initialized in a constructor like demo_clice_dynamic_options, since MSVC 19.44
+// crashes on default member initializers that point to a later member)
 struct ModuleWithChildFirst {
-    clice::Argument<std::string> opt{ .parent = &cmd,
-                                      .args   = "--opt",
-                                      .value  = std::string{},
-    };
-    clice::Argument<> cmd{ .args = "mod" };
+    clice::Argument<std::string> opt;
+    clice::Argument<> cmd;
+
+    ModuleWithChildFirst()
+        : opt{ .parent = &cmd,
+               .args   = "--opt",
+               .value  = std::string{},
+        }
+        , cmd{ .args = "mod" }
+    {}
 };
 
 // argv for clice::Parse, which takes argc/argv instead of string_views
@@ -949,7 +956,7 @@ struct Argv {
 
 TEST_CASE("check clice::Argument details", "argument") {
     SECTION("a child constructed before its parent is adopted") {
-        auto mod = ModuleWithChildFirst{};
+        ModuleWithChildFirst mod;
         auto args = std::vector<std::string_view>{"app", "mod", "--opt", "x"};
         clice::parse(args);
         CHECK(mod.cmd);
